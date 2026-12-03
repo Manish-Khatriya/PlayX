@@ -1,36 +1,50 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useToast } from './context/ToastContext';
 import MainLayout from './layouts/MainLayout';
-import AdminLayout from './layouts/AdminLayout';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ShopPage from './pages/ShopPage';
-import CategoriesPage from './pages/CategoriesPage';
-import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
-import ProductDetailsPage from './pages/ProductDetailsPage';
-import CartPage from './pages/CartPage';
-import CheckoutPage from './pages/CheckoutPage';
-import WishlistPage from './pages/WishlistPage';
-import UserDashboardPage from './pages/UserDashboardPage';
-import OrderDetailsPage from './pages/OrderDetailsPage';
-import OrderSuccessPage from './pages/OrderSuccessPage';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminProductsPage from './pages/admin/AdminProductsPage';
-import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
-import AdminOrdersPage from './pages/admin/AdminOrdersPage';
-import AdminCustomersPage from './pages/admin/AdminCustomersPage';
-import AdminInventoryPage from './pages/admin/AdminInventoryPage';
-import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
-import AdminPaymentsPage from './pages/admin/AdminPaymentsPage';
-import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+
+// Lazy-loaded pages for fast initial load & optimal bundle splitting
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ShopPage = lazy(() => import('./pages/ShopPage'));
+const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const ProductDetailsPage = lazy(() => import('./pages/ProductDetailsPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const UserDashboardPage = lazy(() => import('./pages/UserDashboardPage'));
+const OrderDetailsPage = lazy(() => import('./pages/OrderDetailsPage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
+
+// Lazy-loaded Admin Portal pages (never downloaded by regular shoppers)
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
+const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'));
+const AdminCustomersPage = lazy(() => import('./pages/admin/AdminCustomersPage'));
+const AdminInventoryPage = lazy(() => import('./pages/admin/AdminInventoryPage'));
+const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage'));
+const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
 const IS_ADMIN_PORTAL = import.meta.env.VITE_APP_MODE === 'admin';
-const ADMIN_PORTAL_URL = import.meta.env.VITE_ADMIN_URL || 'http://localhost:5174';
+const EXPLICIT_ADMIN_URL = import.meta.env.VITE_ADMIN_URL;
+const USE_SEPARATE_ADMIN_PORT = Boolean(EXPLICIT_ADMIN_URL) || !import.meta.env.PROD;
+const ADMIN_PORTAL_URL = EXPLICIT_ADMIN_URL || 'http://localhost:5174';
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center bg-[#F6EFEE]">
+      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#E6D9EA] border-t-[#6D28D9]" />
+    </div>
+  );
+}
 
 function RedirectToAdminPortal() {
   useEffect(() => {
@@ -42,6 +56,27 @@ function RedirectToAdminPortal() {
     </div>
   );
 }
+
+const adminRoutes = (
+  <Route
+    path="/admin"
+    element={
+      <AdminRoute>
+        <AdminLayout />
+      </AdminRoute>
+    }
+  >
+    <Route index element={<AdminDashboardPage />} />
+    <Route path="products" element={<AdminProductsPage />} />
+    <Route path="categories" element={<AdminCategoriesPage />} />
+    <Route path="orders" element={<AdminOrdersPage />} />
+    <Route path="customers" element={<AdminCustomersPage />} />
+    <Route path="inventory" element={<AdminInventoryPage />} />
+    <Route path="analytics" element={<AdminAnalyticsPage />} />
+    <Route path="payments" element={<AdminPaymentsPage />} />
+    <Route path="settings" element={<AdminSettingsPage />} />
+  </Route>
+);
 
 export default function App() {
   const { showToast } = useToast();
@@ -56,87 +91,78 @@ export default function App() {
   // Dedicated Admin Portal Server (Port 5174)
   if (IS_ADMIN_PORTAL) {
     return (
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route
-          path="/admin"
-          element={
-            <AdminRoute>
-              <AdminLayout />
-            </AdminRoute>
-          }
-        >
-          <Route index element={<AdminDashboardPage />} />
-          <Route path="products" element={<AdminProductsPage />} />
-          <Route path="categories" element={<AdminCategoriesPage />} />
-          <Route path="orders" element={<AdminOrdersPage />} />
-          <Route path="customers" element={<AdminCustomersPage />} />
-          <Route path="inventory" element={<AdminInventoryPage />} />
-          <Route path="analytics" element={<AdminAnalyticsPage />} />
-          <Route path="payments" element={<AdminPaymentsPage />} />
-          <Route path="settings" element={<AdminSettingsPage />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/admin" replace />} />
-      </Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          {adminRoutes}
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Routes>
+      </Suspense>
     );
   }
 
-  // Dedicated Customer Storefront Server (Port 5173)
+  // Customer Storefront (Port 5173 locally; unified with /admin in single-domain production deploy)
   return (
-    <Routes>
-      {/* Standalone Auth Routes */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Standalone Auth Routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-      {/* Customer Storefront Routes */}
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/categories" element={<CategoriesPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/product/:id" element={<ProductDetailsPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
-        <Route
-          path="/checkout"
-          element={
-            <ProtectedRoute>
-              <CheckoutPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <UserDashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders/:id"
-          element={
-            <ProtectedRoute>
-              <OrderDetailsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/order-success/:id"
-          element={
-            <ProtectedRoute>
-              <OrderSuccessPage />
-            </ProtectedRoute>
-          }
-        />
-      </Route>
+        {/* Customer Storefront Routes */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/product/:id" element={<ProductDetailsPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <UserDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders/:id"
+            element={
+              <ProtectedRoute>
+                <OrderDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/order-success/:id"
+            element={
+              <ProtectedRoute>
+                <OrderSuccessPage />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
 
-      {/* Any /admin request on User Port redirects cleanly to the Dedicated Admin Port (5174) */}
-      <Route path="/admin/*" element={<RedirectToAdminPortal />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        {/* Separate port redirect in local dev; unified protected /admin routes in production */}
+        {USE_SEPARATE_ADMIN_PORT ? (
+          <Route path="/admin/*" element={<RedirectToAdminPortal />} />
+        ) : (
+          adminRoutes
+        )}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
