@@ -1,0 +1,12 @@
+package com.playx.repository;
+
+import com.playx.entity.ProductReview;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface ProductReviewRepository extends JpaRepository<ProductReview, Long> {
+    List<ProductReview> findByProductIdOrderByCreatedAtDesc(Long productId);
+    List<ProductReview> findTop10ByOrderByRatingDescCreatedAtDesc();
+    List<ProductReview> findAllByOrderByCreatedAtDesc();
+    void deleteByUserId(Long userId);
+}
