@@ -479,7 +479,7 @@ export default function ShopPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h1 className="font-display text-2xl font-extrabold text-[#0D0A13] sm:text-3xl">
-                  Shop <span className="text-[#6C2BD9]">Our Products</span>
+                  Shop <span className="playx-text-gradient">Our Products</span>
                 </h1>
                 <p className="text-sm text-[#6B5F6B]">
                   Upgrade your gaming setup &bull;{' '}

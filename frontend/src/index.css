@@ -21,15 +21,19 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-playx-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-playx-deep hover:shadow-soft hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-playx-secondary focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#5B21B6] hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-playx-primary bg-white px-5 py-2.5 text-sm font-semibold text-playx-primary transition-all duration-200 hover:bg-playx-ice hover:border-playx-deep hover:text-playx-deep hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-playx-secondary focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#6D28D9] bg-white px-5 py-2.5 text-sm font-semibold text-[#6D28D9] transition-all duration-200 hover:bg-[#F5F0FF] hover:border-[#5B21B6] hover:text-[#5B21B6] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-playx-border bg-white px-4 py-2 text-sm font-medium text-playx-text transition-all duration-200 hover:border-playx-primary hover:bg-playx-ice active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-playx-border bg-white px-4 py-2 text-sm font-medium text-playx-text transition-all duration-200 hover:border-[#6D28D9] hover:bg-[#F5F0FF] active:scale-[0.98];
+  }
+
+  .playx-text-gradient {
+    @apply bg-gradient-to-r from-[#E000C8] via-[#7C2AE8] to-[#286BFF] bg-clip-text text-transparent;
   }
 
   .playx-card {
@@ -37,60 +41,11 @@
   }
 
   .playx-input {
-    @apply w-full rounded-xl border border-playx-border bg-white px-4 py-2.5 text-sm text-playx-text placeholder:text-playx-muted/75 transition-all duration-150 focus:border-playx-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-playx-primary/15;
+    @apply w-full rounded-xl border border-playx-border bg-white px-4 py-2.5 text-sm text-playx-text placeholder:text-playx-muted/75 transition-all duration-150 focus:border-[#7C2AE8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C2AE8]/20;
   }
 }
 
-/* Smooth Commercial Animations */
-@keyframes playxFadeUp {
-  0% {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes playxHeroZoom {
-  0% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes playxFloat {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes playxHeroBreathe {
-  0%, 100% {
-    transform: scale(1) translateY(0px);
-  }
-  50% {
-    transform: scale(1.035) translateY(-4px);
-  }
-}
-
-@keyframes playxPulseGlow {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.7;
-    transform: scale(1.12);
-  }
-}
-
+/* Industrial-Grade Minimal Motion (Payment Progress Only) */
 @keyframes playxProgressBar {
   0% {
     width: 0%;
@@ -100,40 +55,7 @@
   }
 }
 
-@keyframes playxLightSweep {
-  0% {
-    transform: translateX(-120%) rotate(18deg);
-    opacity: 0;
-  }
-  35% {
-    opacity: 0.45;
-  }
-  65% {
-    opacity: 0.35;
-  }
-  100% {
-    transform: translateX(220%) rotate(18deg);
-    opacity: 0;
-  }
-}
-
-.animate-hero-breathe {
-  animation: playxHeroBreathe 9s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: playxPulseGlow 4.5s ease-in-out infinite;
-}
-
-.animate-progress-bar {
-  animation: playxProgressBar 5.5s linear infinite;
-}
-
-.animate-light-sweep {
-  animation: playxLightSweep 7.5s ease-in-out infinite;
-}
-
-/* Clean Static Card & Hero Borders (No Rotating Snake Animation) */
+/* Clean Static Card & Hero Borders */
 .playx-snake-hero {
   position: relative;
   padding: 1.5px;
@@ -147,36 +69,21 @@
   padding: 1.5px;
   border-radius: 25px;
   background: #EAE0E6;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .playx-snake-card:hover {
-  background: #C4B5FD;
-  box-shadow: 0 14px 32px -6px rgba(108, 43, 217, 0.18);
+  background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+  box-shadow: 0 12px 28px -6px rgba(109, 40, 217, 0.18);
 }
 
-.animate-fade-up {
-  animation: playxFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-fade-up-delay-1 {
-  animation: playxFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.animate-fade-up-delay-2 {
-  animation: playxFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-
-.animate-fade-up-delay-3 {
-  animation: playxFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-}
-
-.animate-hero-zoom {
-  animation: playxHeroZoom 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-float-slow {
-  animation: playxFloat 4s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 input[type='range'].playx-range {
@@ -194,8 +101,8 @@ input[type='range'].playx-range::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #6C2BD9;
+  background: #6D28D9;
   border: 3px solid #FFFFFF;
-  box-shadow: 0 2px 6px rgba(108, 43, 217, 0.35);
+  box-shadow: 0 2px 6px rgba(109, 40, 217, 0.30);
   cursor: pointer;
 }

@@ -117,7 +117,7 @@ export default function Navbar() {
             >
               Home
               {isNavActive('Home') && (
-                <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D1CE8]" />
+                <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D28D9]" />
               )}
             </Link>
 
@@ -138,7 +138,7 @@ export default function Navbar() {
                 Shop
                 <ChevronDown className="h-4 w-4 stroke-[2.2]" />
                 {isNavActive('Shop') && (
-                  <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D1CE8]" />
+                  <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D28D9]" />
                 )}
               </Link>
               {shopOpen && (
@@ -177,7 +177,7 @@ export default function Navbar() {
                 Categories
                 <ChevronDown className="h-4 w-4 stroke-[2.2]" />
                 {isNavActive('Categories') && (
-                  <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D1CE8]" />
+                  <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D28D9]" />
                 )}
               </button>
               {catOpen && (
@@ -217,7 +217,7 @@ export default function Navbar() {
             >
               About
               {isNavActive('About') && (
-                <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D1CE8]" />
+                <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D28D9]" />
               )}
             </Link>
 
@@ -238,7 +238,7 @@ export default function Navbar() {
             >
               Contact
               {isNavActive('Contact') && (
-                <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D1CE8]" />
+                <span className="absolute left-0 right-0 -bottom-1 h-[2.5px] rounded-full bg-[#6D28D9]" />
               )}
             </Link>
           </nav>
@@ -294,7 +294,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 rounded-full p-1 text-[#12101A] hover:bg-[#F5EEFF] transition-colors"
                   aria-label="Account menu"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6D1CE8] text-xs font-bold text-white shadow-sm">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6D28D9] text-xs font-bold text-white shadow-sm">
                     {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
                 </button>
@@ -389,7 +389,7 @@ export default function Navbar() {
             >
               <Heart className="h-[21px] w-[21px] stroke-[1.9]" />
               {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#6D1CE8] px-1 text-[10px] font-bold text-white shadow-sm">
+                <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#6D28D9] px-1 text-[10px] font-bold text-white shadow-sm">
                   {wishlistCount}
                 </span>
               )}
@@ -402,7 +402,7 @@ export default function Navbar() {
               aria-label="Shopping Cart"
             >
               <ShoppingCart className="h-[21px] w-[21px] stroke-[1.9]" />
-              <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#6D1CE8] px-1 text-[10px] font-bold text-white shadow-sm">
+              <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#6D28D9] px-1 text-[10px] font-bold text-white shadow-sm">
                 {itemCount}
               </span>
             </Link>

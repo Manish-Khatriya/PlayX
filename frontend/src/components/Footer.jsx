@@ -4,7 +4,9 @@ import Logo from './Logo';
 
 export default function Footer() {
   return (
-    <footer id="contact" className="mt-12 bg-[#0D0A13] text-white">
+    <footer id="contact" className="relative mt-12 bg-[#0B0714] text-white overflow-hidden">
+      {/* Top Cyber-Esports Neon Accent Line */}
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#E000C8] via-[#7C2AE8] to-[#286BFF]" />
       <div id="about" className="mx-auto w-full max-w-[1440px] px-4 py-14 sm:px-6 lg:px-10 xl:px-12">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
@@ -14,8 +16,8 @@ export default function Footer() {
               PlayX delivers tournament-grade gaming headsets, precision mice, mechanical keyboards,
               and pro controllers engineered for competitive performance.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#6C2BD9]/40 bg-[#6C2BD9]/15 px-3 py-2 text-xs font-medium text-[#E1D6DA]">
-              <ShieldCheck className="h-4 w-4 text-[#8B5CF6]" />
+            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#7C2AE8]/40 bg-gradient-to-r from-[#E000C8]/15 via-[#7C2AE8]/15 to-[#286BFF]/15 px-3 py-2 text-xs font-medium text-[#E1D6DA]">
+              <ShieldCheck className="h-4 w-4 text-[#E000C8]" />
               100% Authentic Gaming Gear &amp; Warranty
             </div>
           </div>
@@ -31,7 +33,7 @@ export default function Footer() {
                   <li key={cat}>
                     <Link
                       to={`/shop?category=${encodeURIComponent(cat)}`}
-                      className="transition-colors hover:text-[#8B5CF6]"
+                      className="transition-colors hover:text-[#286BFF]"
                     >
                       {cat}
                     </Link>
@@ -48,27 +50,27 @@ export default function Footer() {
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm text-[#B19CAA]">
               <li>
-                <Link to="/dashboard" className="hover:text-[#8B5CF6] transition-colors">
+                <Link to="/dashboard" className="hover:text-[#286BFF] transition-colors">
                   My Account
                 </Link>
               </li>
               <li>
-                <Link to="/dashboard?tab=orders" className="hover:text-[#8B5CF6] transition-colors">
+                <Link to="/dashboard?tab=orders" className="hover:text-[#286BFF] transition-colors">
                   Track Your Order
                 </Link>
               </li>
               <li>
-                <Link to="/wishlist" className="hover:text-[#8B5CF6] transition-colors">
+                <Link to="/wishlist" className="hover:text-[#286BFF] transition-colors">
                   Saved Wishlist
                 </Link>
               </li>
               <li>
-                <Link to="/cart" className="hover:text-[#8B5CF6] transition-colors">
+                <Link to="/cart" className="hover:text-[#286BFF] transition-colors">
                   Shopping Cart
                 </Link>
               </li>
               <li>
-                <Link to="/shop?sort=discount_desc" className="hover:text-[#8B5CF6] transition-colors">
+                <Link to="/shop?sort=discount_desc" className="hover:text-[#286BFF] transition-colors">
                   Latest Deals
                 </Link>
               </li>
@@ -82,15 +84,15 @@ export default function Footer() {
             </h4>
             <ul className="mt-4 space-y-3 text-sm text-[#B19CAA]">
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#8B5CF6]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E000C8]" />
                 <span>PlayX Gaming Hub, MG Road, Bengaluru, Karnataka 560001</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-[#8B5CF6]" />
+                <Phone className="h-4 w-4 shrink-0 text-[#7C2AE8]" />
                 <span>+91 1800-419-7529 (24/7 Support)</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-[#8B5CF6]" />
+                <Mail className="h-4 w-4 shrink-0 text-[#286BFF]" />
                 <span>support@playxstore.in</span>
               </li>
             </ul>

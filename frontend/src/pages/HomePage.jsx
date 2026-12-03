@@ -87,13 +87,13 @@ export default function HomePage() {
   const { addToCart } = useCart();
   const { showToast } = useToast();
 
-  // Seamless infinite forward loop every 1 second (pauses gently on hover)
+  // Smooth industry-standard 4-second promo carousel (pauses on hover)
   useEffect(() => {
     if (promoPaused) return undefined;
     const timer = setInterval(() => {
       setPromoAnimating(true);
       setPromoIdx((prev) => (prev >= PROMO_SLIDES.length ? 1 : prev + 1));
-    }, 1000);
+    }, 4000);
     return () => clearInterval(timer);
   }, [promoPaused]);
 
@@ -148,8 +148,8 @@ export default function HomePage() {
       <section className="relative w-full overflow-hidden bg-[#F6EFEE] pt-[84px] pb-4 sm:pt-[88px] lg:h-screen lg:min-h-[620px] lg:max-h-[900px] lg:flex lg:flex-col lg:justify-between">
         {/* Widescreen Studio Backdrop — slightly scaled & centered so top space is tight and headphone sits cleanly next to Promo Card */}
         <img
-          src="/images/hero-studio-scene-user-final.jpg?v=final_last"
-          alt="PlayX Gaming Headset and Controller on Marble Pedestal"
+          src="/images/hero-studio-scene-neon-dual.jpg?v=soft5"
+          alt="PlayX Gaming Headset and Controller on Neon Dual-Lit Pedestal"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_42%] lg:scale-[0.98] lg:-translate-x-10 select-none"
         />
 
@@ -166,15 +166,15 @@ export default function HomePage() {
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-10 xl:px-12 py-2">
           {/* Left Hero Copy Block */}
           <div className="max-w-[460px] lg:w-[37%] xl:w-[38%]">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#DDD0FF]/90 px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#4C1D95] shadow-sm backdrop-blur-sm">
-              <Gamepad2 className="h-4 w-4 text-[#4C1D95]" strokeWidth={2.2} />
-              Level Up Your Setup
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#7C2AE8]/25 bg-gradient-to-r from-[#E000C8]/10 via-[#7C2AE8]/10 to-[#286BFF]/10 px-4 py-1.5 text-xs sm:text-[13px] font-bold shadow-sm backdrop-blur-sm">
+              <Gamepad2 className="h-4 w-4 text-[#E000C8]" strokeWidth={2.2} />
+              <span className="playx-text-gradient">Level Up Your Setup</span>
             </span>
 
             <h1 className="mt-4 font-display text-[36px] sm:text-[54px] xl:text-[66px] font-extrabold leading-[0.98] tracking-tight text-[#0D0A13]">
               <span className="inline-flex items-center gap-3">
                 <span>Gaming</span>
-                {/* Exact 3 slanted purple bars (///) from reference design */}
+                {/* Subtle refined slanted bars */}
                 <svg
                   viewBox="0 0 42 36"
                   fill="none"
@@ -182,12 +182,12 @@ export default function HomePage() {
                   className="h-8 w-10 sm:h-10 sm:w-11 shrink-0 translate-y-0.5"
                   aria-hidden="true"
                 >
-                  <path d="M10.5 3L3 33" stroke="#6D1CE8" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M23.5 3L16 33" stroke="#7C3AED" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M36.5 3L29 33" stroke="#6D1CE8" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M10.5 3L3 33" stroke="#E000C8" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M23.5 3L16 33" stroke="#7C2AE8" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M36.5 3L29 33" stroke="#286BFF" strokeWidth="4.2" strokeLinecap="round" />
                 </svg>
               </span>
-              <span className="block text-[#6D1CE8]">Accessories</span>
+              <span className="block playx-text-gradient">Accessories</span>
             </h1>
 
             <p className="mt-3.5 font-display text-xl sm:text-2xl xl:text-[26px] font-extrabold tracking-tight text-[#0D0A13]">
@@ -202,7 +202,7 @@ export default function HomePage() {
             <div className="mt-6">
               <Link
                 to="/shop"
-                className="group/btn inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#7B2FF7] to-[#5B14D6] px-8 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_28px_rgba(108,43,217,0.42)] transition-all duration-200 hover:shadow-[0_16px_36px_rgba(108,43,217,0.52)] hover:-translate-y-0.5 active:scale-95"
+                className="group/btn inline-flex items-center gap-3 rounded-full bg-[#6D28D9] px-8 py-3.5 text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(109,40,217,0.32)] transition-all duration-200 hover:bg-[#5B21B6] hover:shadow-[0_14px_30px_rgba(109,40,217,0.40)] hover:-translate-y-0.5 active:scale-95"
               >
                 <span>Shop Now</span>
                 <ArrowRight className="h-4 w-4 stroke-[2.5] transition-transform duration-200 group-hover/btn:translate-x-1" />
@@ -236,7 +236,7 @@ export default function HomePage() {
 
                   {/* Top Copy & White Pill CTA */}
                   <div className="relative z-10">
-                    <span className="inline-block rounded-full bg-[#7B2FF7] px-4 py-1.5 text-xs sm:text-[13px] font-semibold tracking-wide text-white shadow-md">
+                    <span className="inline-block rounded-full bg-[#6D28D9] px-4 py-1.5 text-xs sm:text-[13px] font-semibold tracking-wide text-white shadow-md">
                       {slide.badge}
                     </span>
                     <h2 className="mt-4 font-display text-[28px] xl:text-[31px] font-extrabold leading-[1.15] tracking-tight text-white drop-shadow-sm">
@@ -306,7 +306,7 @@ export default function HomePage() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-2xl font-extrabold text-[#0D0A13] sm:text-3xl">
-                Shop by <span className="text-[#6C2BD9]">Category</span>
+                Shop by <span className="playx-text-gradient">Category</span>
               </h2>
               <p className="mt-1 text-sm text-[#6B5F6B]">Find your favorite gaming gear.</p>
             </div>
@@ -392,7 +392,7 @@ export default function HomePage() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-2xl font-extrabold text-[#0D0A13] sm:text-3xl">
-                Featured <span className="text-[#6C2BD9]">Products</span>
+                Featured <span className="playx-text-gradient">Products</span>
               </h2>
               <p className="mt-1 text-sm text-[#6B5F6B]">Top picks for every gamer.</p>
             </div>
@@ -433,7 +433,7 @@ export default function HomePage() {
               <div className="flex items-end justify-between gap-4">
                 <div>
                   <h2 className="font-display text-2xl font-extrabold text-[#0D0A13] sm:text-3xl">
-                    Best <span className="text-[#6C2BD9]">Sellers</span>
+                    Best <span className="playx-text-gradient">Sellers</span>
                   </h2>
                   <p className="mt-1 text-sm text-[#6B5F6B]">Our most popular gaming accessories.</p>
                 </div>
@@ -491,7 +491,7 @@ export default function HomePage() {
 
                     <button
                       onClick={() => addToCart(p.id, 1)}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6C2BD9] text-white shadow-sm transition-all hover:bg-[#4C1D95] hover:scale-105"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6D28D9] text-white shadow-sm transition-all hover:bg-[#5B21B6] hover:scale-105"
                       aria-label={`Add ${p.name} to cart`}
                     >
                       <ShoppingCart className="h-4 w-4" />
@@ -509,10 +509,10 @@ export default function HomePage() {
                   alt="Play in Style Gaming Chair"
                   className="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-700 hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D0A13] via-[#0D0A13]/65 to-[#6C2BD9]/35" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D0A13] via-[#0D0A13]/65 to-[#6D28D9]/30" />
 
                 <div className="relative z-10">
-                  <span className="rounded-full bg-[#6C2BD9] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                  <span className="rounded-full bg-[#6D28D9] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
                     Pro Comfort Series
                   </span>
                   <h3 className="mt-4 font-display text-3xl font-extrabold leading-tight">
@@ -589,7 +589,7 @@ export default function HomePage() {
               <Mail className="h-6 w-6" />
             </div>
             <h2 className="mt-4 font-display text-2xl font-extrabold text-[#0D0A13] sm:text-3xl">
-              Join Our <span className="text-[#6C2BD9]">Newsletter</span>
+              Join Our <span className="playx-text-gradient">Newsletter</span>
             </h2>
             <p className="mt-1.5 text-sm text-[#6B5F6B]">
               Get the latest hardware drops, pro gaming guides, and exclusive deals.

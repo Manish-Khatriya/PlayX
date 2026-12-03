@@ -27,8 +27,8 @@ export default function ProductCard({ product, view = 'grid', variant = 'default
             onClick={() => toggleWishlist(product.id)}
             className={`absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all ${
               wishlisted
-                ? 'bg-white text-[#6C2BD9] shadow-sm scale-105'
-                : 'bg-white/80 text-[#0D0A13]/70 hover:bg-white hover:text-[#6C2BD9]'
+                ? 'bg-white text-[#6D28D9] shadow-sm scale-105'
+                : 'bg-white/80 text-[#0D0A13]/70 hover:bg-white hover:text-[#6D28D9]'
             }`}
             aria-label="Toggle Wishlist"
           >
@@ -76,7 +76,7 @@ export default function ProductCard({ product, view = 'grid', variant = 'default
               <button
                 disabled={!inStock}
                 onClick={() => addToCart(product.id, 1)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6C2BD9] text-white shadow-sm transition-all hover:bg-[#4C1D95] hover:scale-105 disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6D28D9] text-white shadow-sm transition-all hover:bg-[#5B21B6] hover:scale-105 disabled:opacity-50"
                 aria-label={`Add ${product.name} to cart`}
                 title={inStock ? 'Add to Cart' : 'Out of Stock'}
               >
@@ -97,7 +97,7 @@ export default function ProductCard({ product, view = 'grid', variant = 'default
           className="relative flex h-52 sm:h-44 sm:w-56 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F4EEF6] p-2.5"
         >
           {product.discountPercent > 0 && (
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#6C2BD9] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+            <span className="absolute left-3 top-3 z-10 rounded-full bg-[#6D28D9] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
               {product.discountPercent}% OFF
             </span>
           )}

@@ -57,7 +57,7 @@ export default function CategoriesPage() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold text-[#0D0A13] sm:text-4xl">
-            <span className="text-[#6C2BD9]">Categories</span>
+            <span className="playx-text-gradient">Categories</span>
           </h1>
           <p className="mt-1 text-sm text-[#6B5F6B]">
             Find the perfect gear for your gaming needs.
