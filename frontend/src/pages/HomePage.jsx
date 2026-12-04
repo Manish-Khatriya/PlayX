@@ -21,6 +21,7 @@ import ProductCard from '../components/ProductCard';
 import RevealSection from '../components/RevealSection';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { useTheme } from '../context/ThemeContext';
 import { formatINR } from '../utils/formatters';
 
 const SHOP_CATEGORIES = [
@@ -86,6 +87,7 @@ export default function HomePage() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const { addToCart } = useCart();
   const { showToast } = useToast();
+  const { isDark } = useTheme();
 
   // Smooth industry-standard 4-second promo carousel (pauses on hover)
   useEffect(() => {
@@ -146,9 +148,13 @@ export default function HomePage() {
     <div className="bg-[#F6EFEE] pb-10">
       {/* A. EXACT FIRST-SCREEN FULL-VIEWPORT HERO + TRUST BAR */}
       <section className="relative w-full overflow-hidden bg-[#F6EFEE] pt-[84px] pb-4 sm:pt-[88px] lg:h-screen lg:min-h-[620px] lg:max-h-[900px] lg:flex lg:flex-col lg:justify-between">
-        {/* Widescreen Studio Backdrop — slightly scaled & centered so top space is tight and headphone sits cleanly next to Promo Card */}
+        {/* Widescreen Studio Backdrop — switches seamlessly between Light & Dark Obsidian Studio scenes */}
         <img
-          src="/images/hero-studio-scene-neon-dual.jpg?v=soft5"
+          src={
+            isDark
+              ? '/images/hero-studio-scene-dark.jpg?v=dark1'
+              : '/images/hero-studio-scene-neon-dual.jpg?v=soft5'
+          }
           alt="PlayX Gaming Headset and Controller on Neon Dual-Lit Pedestal"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_42%] lg:scale-[0.98] lg:-translate-x-10 select-none"
         />
@@ -157,8 +163,9 @@ export default function HomePage() {
         <div
           className="pointer-events-none absolute inset-0 lg:hidden"
           style={{
-            background:
-              'linear-gradient(180deg, rgba(252,249,255,0.88) 0%, rgba(252,249,255,0.65) 45%, rgba(248,243,254,0.88) 100%)',
+            background: isDark
+              ? 'linear-gradient(180deg, rgba(9,7,16,0.88) 0%, rgba(9,7,16,0.58) 45%, rgba(9,7,16,0.92) 100%)'
+              : 'linear-gradient(180deg, rgba(252,249,255,0.88) 0%, rgba(252,249,255,0.65) 45%, rgba(248,243,254,0.88) 100%)',
           }}
         />
 
@@ -214,7 +221,7 @@ export default function HomePage() {
           <div
             onMouseEnter={() => setPromoPaused(true)}
             onMouseLeave={() => setPromoPaused(false)}
-            className="relative w-full lg:w-[295px] xl:w-[325px] shrink-0 overflow-hidden rounded-[28px] bg-[#180938] shadow-[0_24px_55px_rgba(24,7,62,0.34)] h-[340px] sm:h-[420px] lg:h-[calc(100vh-195px)] lg:min-h-[410px] lg:max-h-[490px] text-white"
+            className="relative w-full lg:w-[295px] xl:w-[325px] shrink-0 overflow-hidden rounded-[28px] bg-[#180938] dark:border dark:border-[#322756] shadow-[0_24px_55px_rgba(24,7,62,0.34)] dark:shadow-[0_24px_55px_rgba(0,0,0,0.7)] h-[340px] sm:h-[420px] lg:h-[calc(100vh-195px)] lg:min-h-[410px] lg:max-h-[490px] text-white"
           >
             {/* Seamless Infinite Forward Sliding Track */}
             <div
@@ -245,6 +252,7 @@ export default function HomePage() {
                     </h2>
                     <Link
                       to={slide.to}
+                      data-keep-light="true"
                       className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#0D0A13] shadow-lg transition-all duration-200 hover:bg-[#F5EEFF] hover:text-[#6D1CE8] hover:-translate-y-0.5"
                     >
                       <span>{slide.cta}</span>

@@ -32,12 +32,27 @@ const WELCOME_MSG = {
 
 export default function PlayXChatbot() {
   const [open, setOpen] = useState(false);
+  const [showNudge, setShowNudge] = useState(false);
   const [messages, setMessages] = useState([WELCOME_MSG]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
   const { addToCart } = useCart();
+
+  // Brief 4-second attention nudge when user opens the site
+  useEffect(() => {
+    const showTimer = setTimeout(() => setShowNudge(true), 900);
+    const hideTimer = setTimeout(() => setShowNudge(false), 5200);
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) setShowNudge(false);
+  }, [open]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -292,6 +307,33 @@ export default function PlayXChatbot() {
         </div>
       )}
 
+      {/* Brief 4-Second First-Open Attention Nudge Bubble */}
+      {!open && showNudge && (
+        <div
+          onClick={() => {
+            setShowNudge(false);
+            setOpen(true);
+          }}
+          className="mb-3 flex cursor-pointer items-center gap-2.5 rounded-2xl rounded-br-sm border border-[#DFD2F6] dark:border-[#3A2E63] bg-white dark:bg-[#19142B] px-4 py-2.5 shadow-[0_14px_34px_rgba(109,40,217,0.22)] dark:shadow-[0_14px_36px_rgba(0,0,0,0.65)] transition-all hover:scale-[1.02]"
+        >
+          <Sparkles className="h-4 w-4 shrink-0 text-[#6D28D9] dark:text-[#C4B5FD]" />
+          <p className="text-xs font-semibold text-[#0D0A13] dark:text-white">
+            Need help picking gear? <span className="text-[#6D28D9] dark:text-[#A78BFA]">Ask PlayX AI</span>
+          </p>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowNudge(false);
+            }}
+            aria-label="Dismiss tip"
+            className="ml-0.5 rounded-md p-0.5 text-[#8B7FA0] hover:text-[#0D0A13] dark:hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Floating Toggle Button */}
       <button
         type="button"
@@ -299,15 +341,19 @@ export default function PlayXChatbot() {
         aria-label={open ? 'Close PlayX AI Assistant' : 'Open PlayX AI Assistant'}
         className="group relative flex h-14 items-center gap-2.5 rounded-full bg-[#6D28D9] px-4 text-white shadow-[0_10px_28px_rgba(109,40,217,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#5B21B6] active:scale-95"
       >
+        {/* Subtle attention ring ONLY during the brief 4-second nudge */}
+        {!open && showNudge && (
+          <span className="pointer-events-none absolute inset-0 rounded-full bg-[#7C3AED]/45 animate-ping" />
+        )}
         {open ? (
-          <X className="h-5 w-5" />
+          <X className="relative z-10 h-5 w-5" />
         ) : (
           <>
-            <div className="relative">
+            <div className="relative z-10">
               <MessageCircle className="h-5 w-5" />
               <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#6D1CE8]" />
             </div>
-            <span className="hidden sm:inline font-display text-xs font-bold tracking-wide">
+            <span className="relative z-10 hidden sm:inline font-display text-xs font-bold tracking-wide">
               PlayX AI
             </span>
           </>

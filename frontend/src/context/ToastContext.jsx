@@ -26,25 +26,25 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center gap-3 rounded-xl border bg-white px-4 py-3 shadow-card-hover transition-all ${
+            className={`pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 shadow-card-hover backdrop-blur-md transition-all ${
               t.type === 'error'
-                ? 'border-rose-200 text-rose-800'
+                ? 'border-rose-200 bg-white text-rose-800 dark:border-rose-500/40 dark:bg-[#23121A] dark:text-rose-200'
                 : t.type === 'info'
-                ? 'border-playx-pale text-playx-deep'
-                : 'border-emerald-200 text-emerald-800'
+                ? 'border-playx-pale bg-white text-playx-deep dark:border-[#7C3AED]/45 dark:bg-[#19132B] dark:text-[#DDD6FE]'
+                : 'border-emerald-200 bg-white text-emerald-800 dark:border-emerald-500/40 dark:bg-[#10241D] dark:text-emerald-200'
             }`}
           >
             {t.type === 'error' ? (
-              <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
+              <AlertCircle className="h-5 w-5 shrink-0 text-rose-500 dark:text-rose-400" />
             ) : t.type === 'info' ? (
-              <Info className="h-5 w-5 shrink-0 text-playx-primary" />
+              <Info className="h-5 w-5 shrink-0 text-playx-primary dark:text-[#A78BFA]" />
             ) : (
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 dark:text-emerald-400" />
             )}
-            <p className="text-sm font-medium flex-1">{t.message}</p>
+            <p className="text-sm font-semibold flex-1">{t.message}</p>
             <button
               onClick={() => removeToast(t.id)}
-              className="text-playx-muted hover:text-playx-text"
+              className="text-playx-muted hover:text-playx-text dark:text-white/60 dark:hover:text-white"
               aria-label="Close notification"
             >
               <X className="h-4 w-4" />

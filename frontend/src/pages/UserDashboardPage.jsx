@@ -230,19 +230,19 @@ export default function UserDashboardPage() {
               </div>
             </div>
 
-            <nav className="mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:space-y-1 lg:gap-0 lg:overflow-visible lg:pb-0">
+            <nav className="mt-4 grid grid-cols-2 gap-2 lg:flex lg:flex-col lg:space-y-1 lg:gap-0">
               {navItems.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
                   onClick={() => switchTab(id)}
-                  className={`flex shrink-0 lg:w-full items-center gap-2 lg:gap-3 rounded-xl px-3.5 py-2 lg:py-2.5 text-sm font-medium transition-colors ${
+                  className={`flex w-full items-center gap-2 lg:gap-3 rounded-xl border lg:border-0 px-3 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                     activeTab === id
-                      ? 'bg-playx-ice text-playx-primary font-semibold'
-                      : 'text-playx-muted hover:bg-playx-ice/60 hover:text-playx-text'
+                      ? 'border-[#6D28D9]/40 dark:border-[#7C3AED]/60 bg-playx-ice dark:bg-[#231B3D] text-playx-primary dark:text-[#C4B5FD] font-semibold'
+                      : 'border-playx-border/70 dark:border-[#26203A] text-playx-muted hover:bg-playx-ice/60 dark:hover:bg-[#1E1833] hover:text-playx-text dark:hover:text-white'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="whitespace-nowrap">{label}</span>
+                  <span className="truncate">{label}</span>
                 </button>
               ))}
               <button
@@ -250,10 +250,10 @@ export default function UserDashboardPage() {
                   logout();
                   navigate('/');
                 }}
-                className="flex shrink-0 lg:w-full items-center gap-2 lg:gap-3 rounded-xl px-3.5 py-2 lg:py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
+                className="col-span-2 lg:col-span-1 flex w-full items-center justify-center lg:justify-start gap-2 lg:gap-3 rounded-xl border border-rose-200/70 dark:border-rose-500/25 lg:border-0 px-3 py-2.5 text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">Logout</span>
+                <span>Logout</span>
               </button>
             </nav>
           </div>
@@ -322,35 +322,64 @@ export default function UserDashboardPage() {
                     You haven&apos;t placed any orders yet.
                   </p>
                 ) : (
-                  <div className="mt-4 divide-y divide-playx-border/60">
-                    {orders.slice(0, 4).map((ord) => (
-                      <Link
-                        key={ord.id}
-                        to={`/orders/${ord.id}`}
-                        className="flex flex-wrap items-center justify-between gap-4 py-3.5 hover:bg-playx-ice/40 rounded-xl px-2 transition-colors"
-                      >
-                        <div>
-                          <p className="text-sm font-bold text-playx-text">
-                            Order #{ord.orderNumber || `PLX-${ord.id}`}
-                          </p>
-                          <p className="text-xs text-playx-muted">
-                            {formatDate(ord.createdAt)} &bull; {ord.items?.length || 1} item(s)
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getStatusBadgeStyle(
-                              ord.orderStatus
-                            )}`}
-                          >
-                            {ord.orderStatus}
-                          </span>
-                          <span className="font-display text-sm font-bold text-playx-text">
-                            {formatINR(ord.grandTotal)}
-                          </span>
-                        </div>
-                      </Link>
-                    ))}
+                  <div className="mt-4 space-y-3">
+                    {orders.slice(0, 4).map((ord) => {
+                      const firstItem = ord.items?.[0];
+                      const extraCount = (ord.items?.length || 1) - 1;
+                      return (
+                        <Link
+                          key={ord.id}
+                          to={`/orders/${ord.id}`}
+                          className="group flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 rounded-2xl border border-[#EAE2F8] dark:border-[#2A2242] bg-[#FAF7FF] dark:bg-[#181428] p-3.5 transition-all hover:border-[#7C3AED] dark:hover:border-[#7C3AED] hover:bg-white dark:hover:bg-[#1E1833] hover:shadow-sm"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F4EEF6] p-1.5">
+                              {firstItem?.productImage ? (
+                                <img
+                                  src={firstItem.productImage}
+                                  alt={firstItem.productName || 'Order item'}
+                                  className="h-full w-full object-contain mix-blend-multiply"
+                                />
+                              ) : (
+                                <Package className="h-5 w-5 text-[#6D28D9]" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="rounded-md bg-[#EFE6FA] dark:bg-[#271F45] px-2 py-0.5 font-mono text-[11px] font-bold text-[#6D28D9] dark:text-[#C4B5FD]">
+                                  #{ord.orderNumber || `PLX-${ord.id}`}
+                                </span>
+                                <span className="text-[11px] text-playx-muted">
+                                  {formatDate(ord.createdAt)}
+                                </span>
+                              </div>
+                              <p className="mt-1 truncate font-display text-sm font-bold text-playx-text group-hover:text-playx-primary transition-colors">
+                                {firstItem?.productName || `Order #${ord.orderNumber || `PLX-${ord.id}`}`}
+                                {extraCount > 0 && (
+                                  <span className="ml-1.5 text-xs font-medium text-playx-muted">
+                                    +{extraCount} more
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3 shrink-0 ml-auto">
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${getStatusBadgeStyle(
+                                ord.orderStatus
+                              )}`}
+                            >
+                              {ord.orderStatus}
+                            </span>
+                            <span className="font-display text-base font-extrabold text-playx-text">
+                              {formatINR(ord.grandTotal)}
+                            </span>
+                            <ArrowRight className="h-4 w-4 text-playx-muted transition-transform group-hover:translate-x-0.5 group-hover:text-playx-primary" />
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -397,7 +426,7 @@ export default function UserDashboardPage() {
                     return (
                     <div
                       key={ord.id}
-                      className="rounded-2xl border border-playx-border/80 bg-playx-white p-4"
+                      className="rounded-2xl border border-playx-border/80 dark:border-[#2A2242] bg-playx-white dark:bg-[#181426] p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-playx-border/50 pb-3">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -448,7 +477,7 @@ export default function UserDashboardPage() {
                           {['ORDERED', 'SHIPPED'].includes((ord.orderStatus || '').toUpperCase()) && (
                             <button
                               onClick={() => setOrderModal({ orderId: ord.id, type: 'cancel' })}
-                              className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-100"
+                              className="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25"
                             >
                               <XCircle className="h-3.5 w-3.5" /> Cancel
                             </button>

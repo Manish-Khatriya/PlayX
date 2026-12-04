@@ -21,14 +21,14 @@ export default function ProductCard({ product, view = 'grid', variant = 'default
   if (variant === 'featured') {
     return (
       <div className="playx-snake-card group hover:-translate-y-1">
-        <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[23px] bg-gradient-to-b from-[#F3ECF2] via-[#F7F2F5] to-white p-4">
+        <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[23px] bg-gradient-to-b from-[#F3ECF2] via-[#F7F2F5] to-white dark:from-[#171326] dark:via-[#13101E] dark:to-[#0F0C18] p-4">
           {/* Top-right Minimal Heart */}
           <button
             onClick={() => toggleWishlist(product.id)}
             className={`absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all ${
               wishlisted
-                ? 'bg-white text-[#6D28D9] shadow-sm scale-105'
-                : 'bg-white/80 text-[#0D0A13]/70 hover:bg-white hover:text-[#6D28D9]'
+                ? 'bg-white dark:bg-[#1E1833] text-[#6D28D9] dark:text-[#C4B5FD] shadow-sm scale-105'
+                : 'bg-white/80 dark:bg-[#1A152C]/90 text-[#0D0A13]/70 dark:text-[#D8D0EC] hover:bg-white dark:hover:bg-[#261E40] hover:text-[#6D28D9]'
             }`}
             aria-label="Toggle Wishlist"
           >

@@ -17,9 +17,12 @@ import {
   Menu,
   X,
   CheckCircle2,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -35,6 +38,7 @@ const ADMIN_NAV = [
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -54,9 +58,9 @@ export default function AdminLayout() {
   const SidebarContent = (
     <div className="flex h-full flex-col bg-white">
       {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between border-b border-[#E5ECF6] px-6">
-        <Logo size="sm" to="/admin" />
-        <span className="rounded-lg bg-[#EAF4F4] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1F3A5F]">
+      <div className="flex h-16 items-center justify-between border-b border-[#E5ECF6] dark:border-[#26203A] px-6">
+        <Logo size="sm" to="/admin" variant={isDark ? 'light' : 'dark'} />
+        <span className="rounded-lg bg-[#EAF4F4] dark:bg-[#231B3D] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1F3A5F] dark:text-[#C4B5FD]">
           Admin
         </span>
       </div>
@@ -93,8 +97,8 @@ export default function AdminLayout() {
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
                 isActive
-                  ? 'bg-[#1F3A5F] text-white shadow-sm'
-                  : 'text-[#4B5563] hover:bg-[#F5F8FC] hover:text-[#1F3A5F]'
+                  ? 'bg-[#1F3A5F] dark:bg-[#6D28D9] text-white shadow-sm'
+                  : 'text-[#4B5563] dark:text-[#A89EC0] hover:bg-[#F5F8FC] dark:hover:bg-[#221B38] hover:text-[#1F3A5F] dark:hover:text-white'
               }`
             }
           >
@@ -102,7 +106,9 @@ export default function AdminLayout() {
               <>
                 <Icon
                   className={`h-4 w-4 transition-colors ${
-                    isActive ? 'text-[#5AA9E6]' : 'text-[#6A789A] group-hover:text-[#1F3A5F]'
+                    isActive
+                      ? 'text-[#5AA9E6] dark:text-white'
+                      : 'text-[#6A789A] dark:text-[#A89EC0] group-hover:text-[#1F3A5F] dark:group-hover:text-white'
                   }`}
                 />
                 <span>{label}</span>
@@ -123,7 +129,7 @@ export default function AdminLayout() {
         </Link>
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors"
+          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
         >
           <LogOut className="h-4 w-4" />
           <span>Logout</span>
@@ -192,8 +198,18 @@ export default function AdminLayout() {
             </div>
           </form>
 
-          {/* Right Controls: Notifications & Admin Profile */}
-          <div className="flex items-center gap-3">
+          {/* Right Controls: Dark Mode Toggle, Notifications & Admin Profile */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5ECF6] dark:border-[#2F274B] bg-[#F5F8FC] dark:bg-[#1E1833] text-[#1F3A5F] dark:text-amber-300 transition-all hover:scale-105 hover:border-[#7C3AED] hover:bg-[#EAF4F4] dark:hover:bg-[#2A2246]"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             <div className="relative">
               <button
                 onClick={() => setNotifOpen((p) => !p)}

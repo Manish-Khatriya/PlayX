@@ -527,45 +527,54 @@ export default function ProductDetailsPage() {
             </div>
           )}
 
-          {/* Quantity & Action Buttons */}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <div className="flex items-center rounded-xl border border-playx-border bg-playx-white">
-              <button
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="px-3 py-2.5 text-playx-text hover:text-playx-primary"
-                aria-label="Decrease quantity"
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <span className="w-10 text-center text-sm font-bold">{quantity}</span>
-              <button
-                onClick={() =>
-                  setQuantity((q) => Math.min(product.stockQuantity || 10, q + 1))
-                }
-                className="px-3 py-2.5 text-playx-text hover:text-playx-primary"
-                aria-label="Increase quantity"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
+          {/* Quantity & Action Buttons (Clean equal-height responsive layout) */}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-center justify-between sm:justify-start gap-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-playx-muted sm:hidden">
+                Quantity
+              </span>
+              <div className="flex h-12 items-center rounded-xl border border-playx-border bg-playx-white dark:border-[#322952] dark:bg-[#1A152C]">
+                <button
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="flex h-full items-center px-3.5 text-playx-text dark:text-white hover:text-playx-primary"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="w-10 text-center text-sm font-bold text-playx-text dark:text-white">
+                  {quantity}
+                </span>
+                <button
+                  onClick={() =>
+                    setQuantity((q) => Math.min(product.stockQuantity || 10, q + 1))
+                  }
+                  className="flex h-full items-center px-3.5 text-playx-text dark:text-white hover:text-playx-primary"
+                  aria-label="Increase quantity"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            <button
-              disabled={!inStock}
-              onClick={() => addToCart(product.id, quantity, selectedColor || null)}
-              className="btn-primary flex-1 py-3"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              Add to Cart
-            </button>
+            <div className="grid flex-1 grid-cols-2 gap-3">
+              <button
+                disabled={!inStock}
+                onClick={() => addToCart(product.id, quantity, selectedColor || null)}
+                className="btn-primary h-12 whitespace-nowrap px-4"
+              >
+                <ShoppingCart className="h-4 w-4 shrink-0" />
+                <span>Add to Cart</span>
+              </button>
 
-            <button
-              disabled={!inStock}
-              onClick={handleBuyNow}
-              className="btn-secondary flex-1 py-3"
-            >
-              <Zap className="h-4 w-4" />
-              Buy Now
-            </button>
+              <button
+                disabled={!inStock}
+                onClick={handleBuyNow}
+                className="btn-secondary h-12 whitespace-nowrap px-4"
+              >
+                <Zap className="h-4 w-4 shrink-0" />
+                <span>Buy Now</span>
+              </button>
+            </div>
           </div>
 
           <div className="mt-4 flex items-center gap-5 border-t border-playx-border/60 pt-4 text-xs font-semibold text-playx-muted">
@@ -588,16 +597,16 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Delivery Info */}
-          <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl bg-playx-ice/80 p-4 sm:grid-cols-3">
-            <div className="flex items-center gap-2 text-xs text-playx-deep">
+          <div className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl bg-playx-ice/80 dark:bg-[#1A152C] dark:border dark:border-[#2C2446] p-4 sm:grid-cols-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-playx-deep dark:text-[#D8D0EC]">
               <Truck className="h-4 w-4 shrink-0 text-playx-primary" />
               <span>Free Delivery above ₹999</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-playx-deep">
+            <div className="flex items-center gap-2 text-xs font-medium text-playx-deep dark:text-[#D8D0EC]">
               <RotateCcw className="h-4 w-4 shrink-0 text-playx-primary" />
               <span>7-Day Easy Replacement</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-playx-deep">
+            <div className="flex items-center gap-2 text-xs font-medium text-playx-deep dark:text-[#D8D0EC]">
               <ShieldCheck className="h-4 w-4 shrink-0 text-playx-primary" />
               <span>1-Year Brand Warranty</span>
             </div>

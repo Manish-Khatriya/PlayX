@@ -13,11 +13,14 @@ import {
   LayoutDashboard,
   ChevronDown,
   MapPin,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useTheme } from '../context/ThemeContext';
 
 const SHOP_LINKS = [
   { label: 'All Products', to: '/shop' },
@@ -57,6 +60,7 @@ export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { itemCount } = useCart();
   const { count: wishlistCount } = useWishlist();
+  const { isDark, toggleTheme } = useTheme();
 
   const isHome = location.pathname === '/';
 
@@ -98,11 +102,11 @@ export default function Navbar() {
     >
       {/* Exact same outer container width & padding as all HomePage sections */}
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-12">
-        {/* Single Clean Floating White Pill Navbar (Zero box-inside-box) */}
-        <div className="pointer-events-auto flex h-[58px] sm:h-[62px] w-full items-center justify-between gap-2 sm:gap-4 rounded-full border border-white/95 bg-white/95 px-3.5 sm:px-7 backdrop-blur-md shadow-[0_10px_32px_rgba(108,43,217,0.10)]">
+        {/* Single Clean Floating Pill Navbar (Light & Dark Glass) */}
+        <div className="pointer-events-auto flex h-[58px] sm:h-[62px] w-full items-center justify-between gap-2 sm:gap-4 rounded-full border border-white/95 dark:border-[#2C2446] bg-white/95 dark:bg-[#13101E]/90 px-3.5 sm:px-7 backdrop-blur-md shadow-[0_10px_32px_rgba(108,43,217,0.10)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.6)] transition-colors">
           {/* Left Brand Logo */}
           <div className="shrink-0">
-            <Logo size="md" />
+            <Logo size="md" variant={isDark ? 'light' : 'dark'} />
           </div>
 
           {/* Center Desktop Navigation Links */}
@@ -285,6 +289,17 @@ export default function Navbar() {
                 Admin
               </Link>
             )}
+
+            {/* Dark / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6D9EA] dark:border-[#2F274B] bg-[#FAF7FF] dark:bg-[#1E1833] text-[#12101A] dark:text-amber-300 transition-all hover:scale-105 hover:border-[#7C3AED] hover:bg-[#F5EEFF] dark:hover:bg-[#2A2246]"
+            >
+              {isDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            </button>
 
             {/* User Account / Profile */}
             <div className="relative">

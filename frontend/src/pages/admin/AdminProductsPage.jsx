@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Pencil, Trash2, X, Search } from 'lucide-react';
 import api from '../../services/api';
@@ -217,174 +218,234 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Add / Edit Product Modal */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-playx-deep/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-card-hover">
-            <div className="flex items-center justify-between border-b border-playx-border pb-3">
-              <h2 className="font-display text-lg font-bold text-playx-text">
-                {editingId ? 'Edit Product' : 'Add New Product'}
-              </h2>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-playx-muted hover:bg-playx-ice"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+      {/* Add / Edit Product Centered Modal (Portal, clean transparent blur, sticky header & footer) */}
+      {modalOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+            {/* Clean Transparent Neutral Blur Backdrop (Zero color tint) */}
+            <div
+              className="fixed inset-0 bg-black/35 backdrop-blur-md transition-opacity"
+              onClick={() => setModalOpen(false)}
+            />
 
-            <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold">Product Name *</label>
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="playx-input"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Brand *</label>
-                <select
-                  required
-                  value={form.brandId}
-                  onChange={(e) => setForm({ ...form, brandId: e.target.value })}
-                  className="playx-input"
-                >
-                  {brands.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Category *</label>
-                <select
-                  required
-                  value={form.categoryId}
-                  onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                  className="playx-input"
-                >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Selling Price (₹) *</label>
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  value={form.price}
-                  onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  className="playx-input"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Original Price (₹) *</label>
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  value={form.originalPrice}
-                  onChange={(e) => setForm({ ...form, originalPrice: e.target.value })}
-                  className="playx-input"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Stock Quantity *</label>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  value={form.stockQuantity}
-                  onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
-                  className="playx-input"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Connectivity</label>
-                <select
-                  value={form.connectivity}
-                  onChange={(e) => setForm({ ...form, connectivity: e.target.value })}
-                  className="playx-input"
-                >
-                  {['Wired', 'Wireless', 'Bluetooth', 'USB'].map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold">Image URL</label>
-                <input
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="https://..."
-                  className="playx-input"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold">Description</label>
-                <textarea
-                  rows={2}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="playx-input"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold">
-                  Specifications (separate with | )
-                </label>
-                <input
-                  value={form.specifications}
-                  onChange={(e) => setForm({ ...form, specifications: e.target.value })}
-                  placeholder="Drivers: 53mm|Battery: 40 Hours"
-                  className="playx-input"
-                />
-              </div>
-
-              <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
-                <input
-                  type="checkbox"
-                  checked={form.featured}
-                  onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-                  className="h-4 w-4 rounded border-playx-border text-playx-primary"
-                />
-                Feature this product on Home Page
-              </label>
-
-              <div className="flex justify-end gap-2 sm:col-span-2 pt-2">
+            {/* Centered Modal */}
+            <div className="relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E5ECF6] dark:border-[#2A2242] bg-white dark:bg-[#13101E] shadow-2xl">
+              {/* Sticky Header */}
+              <div className="flex items-center justify-between border-b border-[#E5ECF6] dark:border-[#26203A] px-6 py-4">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-playx-text dark:text-white">
+                    {editingId ? 'Edit Product' : 'Add New Product'}
+                  </h2>
+                  <p className="text-xs text-playx-muted dark:text-[#A89EC0]">
+                    {editingId
+                      ? 'Update product pricing, inventory, and details.'
+                      : 'Fill in details to publish new gaming gear to PlayX.'}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="btn-ghost"
+                  className="rounded-xl p-2 text-playx-muted hover:bg-[#F5F8FC] dark:hover:bg-[#221B38] dark:text-[#A89EC0] dark:hover:text-white transition-colors"
+                  aria-label="Close drawer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Scrollable Form Body */}
+              <form
+                id="admin-product-form"
+                onSubmit={handleSubmit}
+                className="flex-1 overflow-y-auto px-6 py-5"
+              >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Product Name *
+                    </label>
+                    <input
+                      required
+                      placeholder="e.g., Razer BlackShark V2 Pro"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className="playx-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Brand *
+                    </label>
+                    <select
+                      required
+                      value={form.brandId}
+                      onChange={(e) => setForm({ ...form, brandId: e.target.value })}
+                      className="playx-input"
+                    >
+                      {brands.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Category *
+                    </label>
+                    <select
+                      required
+                      value={form.categoryId}
+                      onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                      className="playx-input"
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Selling Price (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      placeholder="4999"
+                      value={form.price}
+                      onChange={(e) => setForm({ ...form, price: e.target.value })}
+                      className="playx-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Original Price (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      placeholder="6999"
+                      value={form.originalPrice}
+                      onChange={(e) => setForm({ ...form, originalPrice: e.target.value })}
+                      className="playx-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Stock Quantity *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      value={form.stockQuantity}
+                      onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
+                      className="playx-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Connectivity
+                    </label>
+                    <select
+                      value={form.connectivity}
+                      onChange={(e) => setForm({ ...form, connectivity: e.target.value })}
+                      className="playx-input"
+                    >
+                      {['Wired', 'Wireless', 'Bluetooth', 'USB'].map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Image URL
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <input
+                        value={form.imageUrl}
+                        onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                        placeholder="/images/products/... or https://..."
+                        className="playx-input flex-1"
+                      />
+                      {form.imageUrl && (
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5ECF6] dark:border-[#2A2242] bg-[#F4EEF6] p-1">
+                          <img
+                            src={form.imageUrl}
+                            alt="Preview"
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Description
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Write key product highlights..."
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      className="playx-input"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="mb-1.5 block text-xs font-semibold text-playx-text dark:text-[#E9E4F5]">
+                      Specifications (separate with | )
+                    </label>
+                    <input
+                      value={form.specifications}
+                      onChange={(e) => setForm({ ...form, specifications: e.target.value })}
+                      placeholder="Drivers: 53mm|Battery: 40 Hours"
+                      className="playx-input"
+                    />
+                  </div>
+
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E5ECF6] dark:border-[#2A2242] bg-[#F8FAFC] dark:bg-[#19152B] px-3.5 py-2.5 text-sm font-medium text-playx-text dark:text-[#E9E4F5] sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      checked={form.featured}
+                      onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                      className="h-4 w-4 rounded border-playx-border text-playx-primary"
+                    />
+                    Feature this product on Home Page
+                  </label>
+                </div>
+              </form>
+
+              {/* Sticky Action Footer */}
+              <div className="flex items-center justify-end gap-2.5 border-t border-[#E5ECF6] dark:border-[#26203A] bg-[#F8FAFC] dark:bg-[#161224] px-6 py-4">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="btn-ghost px-5 py-2.5"
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn-primary">
+                <button type="submit" form="admin-product-form" className="btn-primary px-6 py-2.5">
                   {editingId ? 'Save Changes' : 'Create Product'}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

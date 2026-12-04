@@ -11,17 +11,20 @@ import {
   Zap,
   ArrowRight,
   CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useTheme } from '../context/ThemeContext';
 import { formatINR } from '../utils/formatters';
 
 export default function CheckoutPage() {
   const { cart, fetchCart } = useCart();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const { isDark } = useTheme();
   const navigate = useNavigate();
 
   const [addresses, setAddresses] = useState([]);
@@ -96,14 +99,18 @@ export default function CheckoutPage() {
     setProcessing(true);
     try {
       if (paymentMethod === 'COD') {
-        const res = await api.post('/orders', {
-          addressId: selectedAddressId,
-          deliveryOption,
-          paymentMethod: 'COD',
-        });
-        await fetchCart();
+        setConfirmingOrder(true);
+        const [res] = await Promise.all([
+          api.post('/orders', {
+            addressId: selectedAddressId,
+            deliveryOption,
+            paymentMethod: 'COD',
+          }),
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]);
         showToast('Order placed successfully!', 'success');
         navigate(`/order-success/${res.data.id}`, { replace: true });
+        fetchCart();
         return;
       }
 
@@ -141,25 +148,25 @@ export default function CheckoutPage() {
           email: customerEmail || user?.email || '',
         },
         theme: {
-          color: '#6C2BD9',
+          color: isDark ? '#7C3AED' : '#6D28D9',
+          backdrop_color: isDark ? '#090710' : '#120A24',
         },
         handler: async function (response) {
           setConfirmingOrder(true);
           try {
-            const delay2s = new Promise((resolve) => setTimeout(resolve, 1800));
+            const delay2s = new Promise((resolve) => setTimeout(resolve, 2000));
             await Promise.all([
-              api
-                .post('/payments/verify', {
-                  orderId,
-                  razorpayOrderId: response.razorpay_order_id,
-                  razorpayPaymentId: response.razorpay_payment_id,
-                  razorpaySignature: response.razorpay_signature,
-                })
-                .then(() => fetchCart()),
+              api.post('/payments/verify', {
+                orderId,
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              }),
               delay2s,
             ]);
             showToast('Payment verified & order confirmed!', 'success');
             navigate(`/order-success/${orderId}`, { replace: true });
+            fetchCart();
           } catch (verifyErr) {
             setConfirmingOrder(false);
             showToast(
@@ -212,7 +219,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (!cart.items || cart.items.length === 0) {
+  if (!confirmingOrder && !processing && (!cart.items || cart.items.length === 0)) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <div className="playx-card p-10">
@@ -227,29 +234,6 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 xl:px-12">
-      {/* Instant 2-Second Razorpay Payment Confirmation Overlay */}
-      {confirmingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#12062B]/75 p-4 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-white p-8 text-center shadow-2xl">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg ring-8 ring-emerald-100 animate-pulse">
-              <CheckCircle2 className="h-10 w-10" />
-            </div>
-            <h2 className="mt-5 font-display text-2xl font-extrabold text-[#0D0A13]">
-              Payment Successful!
-            </h2>
-            <p className="mt-2 text-sm text-[#6B5F6B]">
-              Confirming your PlayX order &amp; preparing your receipt...
-            </p>
-            <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-[#EFE8FA]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#6C2BD9] via-[#8B5CF6] to-emerald-500"
-                style={{ width: '100%', animation: 'playxProgressBar 1.8s ease-out forwards' }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* 3-Step Progress Bar */}
       <div className="mb-8 flex items-center justify-center">
         <div className="flex items-center gap-3 sm:gap-6">
@@ -307,8 +291,8 @@ export default function CheckoutPage() {
                     key={addr.id}
                     className={`cursor-pointer rounded-2xl border p-4 transition-all ${
                       selectedAddressId === addr.id
-                        ? 'border-playx-primary bg-playx-ice/70 shadow-sm'
-                        : 'border-playx-border bg-white hover:border-playx-secondary'
+                        ? 'border-playx-primary bg-playx-ice/70 dark:border-[#7C3AED] dark:bg-[#1E1638] shadow-sm'
+                        : 'border-playx-border bg-white dark:border-[#2A2242] dark:bg-[#151122] hover:border-playx-secondary'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -325,7 +309,7 @@ export default function CheckoutPage() {
                           <p className="mt-0.5 text-xs text-playx-muted">
                             {addr.street}, {addr.city}, {addr.state} - {addr.postalCode}
                           </p>
-                          <p className="mt-1 text-xs font-medium text-playx-deep">
+                          <p className="mt-1 text-xs font-medium text-playx-deep dark:text-[#C4B5FD]">
                             Phone: {addr.phone}
                           </p>
                         </div>
@@ -415,8 +399,8 @@ export default function CheckoutPage() {
               <label
                 className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 ${
                   deliveryOption === 'STANDARD'
-                    ? 'border-playx-primary bg-playx-ice/70'
-                    : 'border-playx-border bg-white'
+                    ? 'border-playx-primary bg-playx-ice/70 dark:border-[#7C3AED] dark:bg-[#1E1638]'
+                    : 'border-playx-border bg-white dark:border-[#2A2242] dark:bg-[#151122]'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -434,7 +418,7 @@ export default function CheckoutPage() {
                     <p className="text-xs text-playx-muted">4–6 Business Days</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                <span className="rounded-full bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   FREE
                 </span>
               </label>
@@ -442,8 +426,8 @@ export default function CheckoutPage() {
               <label
                 className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 ${
                   deliveryOption === 'EXPRESS'
-                    ? 'border-playx-primary bg-playx-ice/70'
-                    : 'border-playx-border bg-white'
+                    ? 'border-playx-primary bg-playx-ice/70 dark:border-[#7C3AED] dark:bg-[#1E1638]'
+                    : 'border-playx-border bg-white dark:border-[#2A2242] dark:bg-[#151122]'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -476,8 +460,8 @@ export default function CheckoutPage() {
               <label
                 className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 ${
                   paymentMethod === 'RAZORPAY'
-                    ? 'border-playx-primary bg-playx-ice/70'
-                    : 'border-playx-border bg-white'
+                    ? 'border-playx-primary bg-playx-ice/70 dark:border-[#7C3AED] dark:bg-[#1E1638]'
+                    : 'border-playx-border bg-white dark:border-[#2A2242] dark:bg-[#151122]'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -506,8 +490,8 @@ export default function CheckoutPage() {
               <label
                 className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 ${
                   paymentMethod === 'COD'
-                    ? 'border-playx-primary bg-playx-ice/70'
-                    : 'border-playx-border bg-white'
+                    ? 'border-playx-primary bg-playx-ice/70 dark:border-[#7C3AED] dark:bg-[#1E1638]'
+                    : 'border-playx-border bg-white dark:border-[#2A2242] dark:bg-[#151122]'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -585,15 +569,27 @@ export default function CheckoutPage() {
 
             <button
               onClick={handlePlaceOrder}
-              disabled={processing}
+              disabled={processing || confirmingOrder}
               className="btn-primary mt-6 w-full py-3.5 text-sm"
             >
-              {processing
-                ? 'Processing...'
-                : paymentMethod === 'RAZORPAY'
-                ? 'Pay Now with Razorpay'
-                : 'Place Order'}
-              {!processing && <ArrowRight className="h-4 w-4" />}
+              {confirmingOrder ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Confirming Order...</span>
+                </>
+              ) : processing ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Processing Payment...</span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    {paymentMethod === 'RAZORPAY' ? 'Pay Now with Razorpay' : 'Place Order'}
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
 
             <div className="mt-4 flex items-center justify-center gap-2 text-xs text-playx-muted">

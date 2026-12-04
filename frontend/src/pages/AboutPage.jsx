@@ -27,7 +27,7 @@ const JOURNEY_STEPS = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#FAF6FC]">
+    <div className="min-h-screen bg-[#FAF6FC] dark:bg-[#090710] transition-colors">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10 xl:px-12 lg:py-14">
         {/* Top Breadcrumb Row — Exact Right-Aligned Purple 'Home > About' */}
         <div className="mb-3 flex justify-end">
@@ -47,11 +47,11 @@ export default function AboutPage() {
             <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#0D0A13] sm:text-5xl">
               About PlayX
             </h1>
-            <p className="mt-2 font-display text-base sm:text-lg font-bold text-[#1A1625]">
+            <p className="mt-2 font-display text-base sm:text-lg font-bold text-[#1A1625] dark:text-[#E9E4F5]">
               Powering Gamers. Everywhere.
             </p>
 
-            <p className="mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#383244]">
+            <p className="mt-6 max-w-md text-[15px] sm:text-base leading-relaxed text-[#383244] dark:text-[#B4ABC9]">
               PlayX is your ultimate destination for premium gaming accessories. We are passionate
               about gaming and dedicated to bringing the best gear to gamers worldwide.
             </p>
@@ -75,7 +75,7 @@ export default function AboutPage() {
             <div className="mt-8">
               <a
                 href="#our-journey"
-                className="group inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#7B2FF7] to-[#5B14D6] px-7 py-3.5 text-sm sm:text-[15px] font-bold text-white shadow-[0_12px_28px_rgba(108,43,217,0.35)] transition-all duration-200 hover:from-[#6D1CE8] hover:to-[#4C1D95] hover:-translate-y-0.5 active:scale-95"
+                className="group inline-flex items-center gap-2.5 rounded-xl bg-[#6D28D9] px-7 py-3.5 text-sm sm:text-[15px] font-bold text-white shadow-[0_12px_28px_rgba(109,40,217,0.35)] transition-all duration-200 hover:bg-[#5B21B6] hover:-translate-y-0.5 active:scale-95"
               >
                 <span>Our Journey</span>
                 <ArrowRight className="h-4 w-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />

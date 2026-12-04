@@ -12,6 +12,12 @@
     background-color: #F6EFEE;
     color: #0D0A13;
     overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.dark body {
+    background-color: #090710;
+    color: #F5F3FF;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -105,4 +111,234 @@ input[type='range'].playx-range::-webkit-slider-thumb {
   border: 3px solid #FFFFFF;
   box-shadow: 0 2px 6px rgba(109, 40, 217, 0.30);
   cursor: pointer;
+}
+
+/* ============================================================
+   PLAYX OBSIDIAN DARK MODE SYSTEM (Comprehensive & High-Contrast)
+   ============================================================ */
+html.dark .playx-card {
+  background-color: #13101E;
+  border-color: #26203A;
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(124, 58, 237, 0.12);
+}
+
+html.dark .playx-snake-card {
+  background: #231D36;
+}
+
+html.dark .playx-snake-card:hover {
+  background: linear-gradient(135deg, #E000C8 0%, #7C2AE8 50%, #286BFF 100%);
+  box-shadow: 0 14px 32px -6px rgba(124, 42, 232, 0.35);
+}
+
+html.dark .playx-input {
+  background-color: #161224;
+  border-color: #2E2646;
+  color: #F5F3FF;
+}
+
+html.dark .playx-input::placeholder {
+  color: #8E84A8;
+}
+
+html.dark .btn-secondary {
+  background-color: #171326;
+  border-color: #7C3AED;
+  color: #C4B5FD;
+}
+
+html.dark .btn-secondary:hover {
+  background-color: #231B3B;
+  border-color: #A78BFA;
+  color: #FFFFFF;
+}
+
+html.dark .btn-ghost {
+  background-color: #171326;
+  border-color: #2E2646;
+  color: #E9E4F5;
+}
+
+html.dark .btn-ghost:hover {
+  background-color: #221B38;
+  border-color: #7C3AED;
+}
+
+html.dark input[type='range'].playx-range {
+  background: #2A2342;
+}
+
+/* Global Dark Surface & Typography Bridge (keeps all 20+ pages seamless) */
+html.dark .bg-\[\#F6EFEE\],
+html.dark .bg-\[\#FAF6FC\],
+html.dark .bg-\[\#F7F1FA\],
+html.dark .bg-playx-ice {
+  background-color: #090710;
+}
+
+html.dark .bg-white:not([data-keep-light]),
+html.dark .bg-white\/95:not([data-keep-light]),
+html.dark .bg-white\/90:not([data-keep-light]),
+html.dark .bg-white\/85:not([data-keep-light]),
+html.dark .bg-white\/80:not([data-keep-light]),
+html.dark .bg-playx-white:not([data-keep-light]),
+html.dark .bg-playx-card:not([data-keep-light]) {
+  background-color: #13101E;
+}
+
+html.dark .bg-\[\#FAF7FF\],
+html.dark .bg-\[\#F5EEFF\],
+html.dark .bg-\[\#F5F0FF\],
+html.dark .bg-\[\#F8F4F9\],
+html.dark .bg-\[\#F8F5FC\],
+html.dark .bg-\[\#EFE6E8\],
+html.dark .bg-\[\#F3ECF2\],
+html.dark .bg-\[\#F7F2F5\],
+html.dark .bg-\[\#FAF8FA\],
+html.dark .bg-playx-soft,
+html.dark .bg-playx-ice\/70,
+html.dark .bg-playx-ice\/60,
+html.dark .bg-playx-ice\/50,
+html.dark .bg-playx-ice\/40 {
+  background-color: #1B162C;
+}
+
+/* Keep product cutout studio frames clean soft cool-pearl so white-bg product images pop sharply */
+html.dark .bg-\[\#F4EEF6\] {
+  background-color: #ECE9F4;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+html.dark .text-\[\#0D0A13\]:not([data-keep-light]),
+html.dark .text-\[\#12101A\]:not([data-keep-light]),
+html.dark .text-\[\#1E1B2E\]:not([data-keep-light]),
+html.dark .text-\[\#1A1625\]:not([data-keep-light]),
+html.dark .text-playx-text:not([data-keep-light]) {
+  color: #F5F3FF;
+}
+
+html.dark .text-\[\#6B5F6B\],
+html.dark .text-\[\#4B4456\],
+html.dark .text-\[\#5A5268\],
+html.dark .text-\[\#574C63\],
+html.dark .text-\[\#383244\],
+html.dark .text-\[\#8B7FA0\],
+html.dark .text-playx-muted {
+  color: #A89EC0;
+}
+
+/* Luminous high-contrast violet accent text on dark surfaces */
+html.dark .text-\[\#6C2BD9\],
+html.dark .text-\[\#6D1CE8\],
+html.dark .text-\[\#6D28D9\],
+html.dark .text-\[\#5B14D6\],
+html.dark .text-\[\#3B1D73\],
+html.dark .text-playx-primary {
+  color: #A78BFA;
+}
+
+html.dark .border-\[\#E1D6DA\],
+html.dark .border-\[\#EAE2F8\],
+html.dark .border-\[\#E6D9EA\],
+html.dark .border-\[\#E6DCF5\],
+html.dark .border-\[\#EFE8FA\],
+html.dark .border-\[\#F0E9FA\],
+html.dark .border-\[\#E2D6F6\],
+html.dark .border-\[\#DFD2F6\],
+html.dark .border-\[\#E2D3FA\],
+html.dark .border-playx-border {
+  border-color: #26203A;
+}
+
+html.dark .divide-\[\#EFE8FA\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #26203A;
+}
+
+html.dark .hover\:bg-\[\#F5EEFF\]:hover,
+html.dark .hover\:bg-\[\#FAF2FD\]:hover,
+html.dark .hover\:bg-\[\#F5F0FF\]:hover,
+html.dark .hover\:bg-\[\#F6EFEE\]:hover,
+html.dark .hover\:bg-playx-ice\/60:hover,
+html.dark .hover\:bg-playx-ice\/40:hover,
+html.dark .hover\:bg-playx-ice:hover {
+  background-color: #221B38;
+}
+
+html.dark .hover\:text-\[\#6D1CE8\]:hover,
+html.dark .hover\:text-\[\#6C2BD9\]:hover,
+html.dark .hover\:text-playx-text:hover {
+  color: #FFFFFF;
+}
+
+/* Keep Razorpay overlay backdrop dark in Dark Mode (never blinding white) */
+html.dark .razorpay-container,
+html.dark .razorpay-backdrop {
+  background: rgba(9, 7, 16, 0.88) !important;
+  backdrop-filter: blur(6px);
+}
+
+/* ============================================================
+   ADMIN PORTAL OBSIDIAN DARK MODE SYSTEM (All 9 Admin Pages)
+   ============================================================ */
+html.dark .bg-\[\#F5F8FC\] {
+  background-color: #090710;
+}
+
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#F1F5F9\],
+html.dark .bg-\[\#EAF4F4\],
+html.dark .bg-\[\#EAF4F4\]\/70,
+html.dark .bg-slate-50,
+html.dark .bg-gray-50 {
+  background-color: #1A152C;
+}
+
+html.dark .text-\[\#1F3A5F\],
+html.dark .text-\[\#222831\] {
+  color: #F5F3FF;
+}
+
+html.dark .text-\[\#6A789A\],
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#4B5563\] {
+  color: #A89EC0;
+}
+
+html.dark .border-\[\#E5ECF6\],
+html.dark .border-\[\#DCE5F2\],
+html.dark .border-\[\#DCE8F6\],
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#CBD5E1\] {
+  border-color: #26203A;
+}
+
+html.dark .divide-\[\#E5ECF6\] > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-\[\#DCE5F2\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #26203A;
+}
+
+html.dark .hover\:bg-\[\#F5F8FC\]:hover,
+html.dark .hover\:bg-\[\#F5F8FC\]\/60:hover,
+html.dark .hover\:bg-\[\#F5F8FC\]\/70:hover,
+html.dark .hover\:bg-\[\#F5F8FC\]\/80:hover,
+html.dark .hover\:bg-\[\#EAF4F4\]:hover,
+html.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.dark .hover\:bg-\[\#F1F5F9\]:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-gray-50:hover,
+html.dark tbody tr:hover {
+  background-color: #1E1833 !important;
+}
+
+html.dark .hover\:text-\[\#1F3A5F\]:hover {
+  color: #FFFFFF;
+}
+
+html.dark input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html.dark select,
+html.dark option,
+html.dark textarea {
+  background-color: #161224 !important;
+  color: #F5F3FF !important;
+  border-color: #2E2646;
 }

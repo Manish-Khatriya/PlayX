@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useToast } from './context/ToastContext';
 import MainLayout from './layouts/MainLayout';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
@@ -78,6 +78,23 @@ const adminRoutes = (
   </Route>
 );
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, hash]);
+
+  return null;
+}
+
 export default function App() {
   const { showToast } = useToast();
 
@@ -92,6 +109,7 @@ export default function App() {
   if (IS_ADMIN_PORTAL) {
     return (
       <Suspense fallback={<PageLoader />}>
+        <ScrollToTop />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -105,6 +123,7 @@ export default function App() {
   // Customer Storefront (Port 5173 locally; unified with /admin in single-domain production deploy)
   return (
     <Suspense fallback={<PageLoader />}>
+      <ScrollToTop />
       <Routes>
         {/* Standalone Auth Routes */}
         <Route path="/login" element={<LoginPage />} />

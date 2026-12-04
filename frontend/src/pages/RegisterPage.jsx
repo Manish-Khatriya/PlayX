@@ -162,14 +162,14 @@ export default function RegisterPage() {
         {/* Right Pure White Sign Up Form Card */}
         <div className="flex flex-col justify-center rounded-[28px] border border-[#EAE2F8] bg-white p-7 sm:p-9 shadow-[0_14px_40px_rgba(108,43,217,0.08)] md:col-span-6">
           {/* Segmented Top Tabs matching Reference Image */}
-          <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-[#EFE8FA] bg-[#F8F5FC]">
+          <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-[#EFE8FA] dark:border-[#2A2242] bg-[#F8F5FC] dark:bg-[#19142B]">
             <Link
               to="/login"
-              className="py-2.5 text-center text-sm font-semibold text-[#4B4456] transition-colors hover:text-[#6D1CE8]"
+              className="py-2.5 text-center text-sm font-semibold text-[#4B4456] dark:text-[#A89EC0] transition-colors hover:bg-white/60 dark:hover:bg-[#221B38] hover:text-[#6D1CE8] dark:hover:text-white"
             >
               Login
             </Link>
-            <div className="border-b-[2.5px] border-[#6D1CE8] bg-white py-2.5 text-center text-sm font-bold text-[#6D1CE8]">
+            <div className="border-b-[2.5px] border-[#6D1CE8] dark:border-[#7C3AED] bg-white dark:bg-[#241C3D] py-2.5 text-center text-sm font-bold text-[#6D1CE8] dark:text-[#C4B5FD]">
               Sign Up
             </div>
           </div>
