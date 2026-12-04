@@ -23,6 +23,7 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import { formatINR } from '../utils/formatters';
+import { readCache, writeCache } from '../utils/apiCache';
 
 const SHOP_CATEGORIES = [
   { name: 'Headsets', image: '/images/products/headset.jpg' },
@@ -78,9 +79,10 @@ const PROMO_SLIDES = [
 const LOOP_PROMO_SLIDES = [...PROMO_SLIDES, PROMO_SLIDES[0]];
 
 export default function HomePage() {
-  const [featured, setFeatured] = useState([]);
-  const [bestSellers, setBestSellers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedHome = readCache('home_catalog');
+  const [featured, setFeatured] = useState(() => cachedHome?.featured || []);
+  const [bestSellers, setBestSellers] = useState(() => cachedHome?.bestSellers || []);
+  const [loading, setLoading] = useState(() => !cachedHome);
   const [promoIdx, setPromoIdx] = useState(0);
   const [promoAnimating, setPromoAnimating] = useState(true);
   const [promoPaused, setPromoPaused] = useState(false);
@@ -112,7 +114,7 @@ export default function HomePage() {
   useEffect(() => {
     const loadHomeData = async () => {
       try {
-        setLoading(true);
+        if (!readCache('home_catalog')) setLoading(true);
         const [featRes, bestRes] = await Promise.all([
           api.get('/products', { params: { featured: true, size: 12, page: 0 } }),
           api.get('/products', { params: { sort: 'best_selling', size: 4, page: 0 } }),
@@ -123,8 +125,10 @@ export default function HomePage() {
           const ib = preferredOrder.indexOf(b.id);
           return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
         });
+        const bestList = bestRes.data?.content || [];
         setFeatured(sortedFeatured);
-        setBestSellers(bestRes.data?.content || []);
+        setBestSellers(bestList);
+        writeCache('home_catalog', { featured: sortedFeatured, bestSellers: bestList });
       } catch {
         // handled gracefully
       } finally {

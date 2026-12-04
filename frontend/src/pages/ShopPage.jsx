@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import ProductCard from '../components/ProductCard';
+import { readCache, writeCache } from '../utils/apiCache';
 import { formatINR } from '../utils/formatters';
 
 const SORT_OPTIONS = [
@@ -77,16 +78,24 @@ export default function ShopPage() {
     setPage(Number(searchParams.get('page') || 0));
   }, [searchParams]);
 
-  // Load filter metadata (categories & brands)
+  // Load filter metadata (categories & brands) with instant cache
   useEffect(() => {
+    const cachedMeta = readCache('shop_meta');
+    if (cachedMeta) {
+      setCategories(cachedMeta.categories || []);
+      setBrands(cachedMeta.brands || []);
+    }
     const loadMeta = async () => {
       try {
         const [catRes, brandRes] = await Promise.all([
           api.get('/categories'),
           api.get('/brands'),
         ]);
-        setCategories(catRes.data || []);
-        setBrands(brandRes.data || []);
+        const nextCats = catRes.data || [];
+        const nextBrands = brandRes.data || [];
+        setCategories(nextCats);
+        setBrands(nextBrands);
+        writeCache('shop_meta', { categories: nextCats, brands: nextBrands });
       } catch {
         // fallback handled gracefully
       }
@@ -95,30 +104,48 @@ export default function ShopPage() {
   }, []);
 
   const fetchProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = {
-        page,
-        size: PAGE_SIZE,
-        sort,
-      };
-      if (search.trim()) params.search = search.trim();
-      if (selectedCategories.length) params.category = selectedCategories.join(',');
-      if (selectedBrands.length) params.brand = selectedBrands.join(',');
-      if (minPrice > 0) params.minPrice = minPrice;
-      if (maxPrice < DEFAULT_MAX_PRICE) params.maxPrice = maxPrice;
-      if (minRating > 0) params.minRating = minRating;
-      if (inStockOnly) params.inStock = true;
-      if (minDiscount > 0) params.minDiscount = minDiscount;
-      if (selectedConnectivity.length) params.connectivity = selectedConnectivity.join(',');
+    const params = {
+      page,
+      size: PAGE_SIZE,
+      sort,
+    };
+    if (search.trim()) params.search = search.trim();
+    if (selectedCategories.length) params.category = selectedCategories.join(',');
+    if (selectedBrands.length) params.brand = selectedBrands.join(',');
+    if (minPrice > 0) params.minPrice = minPrice;
+    if (maxPrice < DEFAULT_MAX_PRICE) params.maxPrice = maxPrice;
+    if (minRating > 0) params.minRating = minRating;
+    if (inStockOnly) params.inStock = true;
+    if (minDiscount > 0) params.minDiscount = minDiscount;
+    if (selectedConnectivity.length) params.connectivity = selectedConnectivity.join(',');
 
+    const cacheKey = `shop_products:${JSON.stringify(params)}`;
+    const cached = readCache(cacheKey);
+    if (cached) {
+      setProducts(cached.content || []);
+      setTotalElements(cached.totalElements || 0);
+      setTotalPages(cached.totalPages || 0);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
+    try {
       const res = await api.get('/products', { params });
-      setProducts(res.data?.content || []);
-      setTotalElements(res.data?.totalElements || 0);
-      setTotalPages(res.data?.totalPages || 0);
+      const payload = {
+        content: res.data?.content || [],
+        totalElements: res.data?.totalElements || 0,
+        totalPages: res.data?.totalPages || 0,
+      };
+      setProducts(payload.content);
+      setTotalElements(payload.totalElements);
+      setTotalPages(payload.totalPages);
+      writeCache(cacheKey, payload);
     } catch {
-      setProducts([]);
-      setTotalElements(0);
+      if (!cached) {
+        setProducts([]);
+        setTotalElements(0);
+      }
     } finally {
       setLoading(false);
     }

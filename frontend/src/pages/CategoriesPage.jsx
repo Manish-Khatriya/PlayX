@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import api from '../services/api';
+import { readCache, writeCache } from '../utils/apiCache';
 
 const CATEGORY_IMAGES = {
   Headsets: '/images/products/headset.jpg',
@@ -24,9 +25,10 @@ const CATEGORY_IMAGES = {
 const FALLBACK_CATEGORIES = Object.keys(CATEGORY_IMAGES).map((name) => ({ name }));
 
 export default function CategoriesPage() {
-  const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
-  const [counts, setCounts] = useState({});
-  const [sampleImages, setSampleImages] = useState({});
+  const cached = readCache('categories_summary');
+  const [categories, setCategories] = useState(() => cached?.categories || FALLBACK_CATEGORIES);
+  const [counts, setCounts] = useState(() => cached?.counts || {});
+  const [sampleImages, setSampleImages] = useState(() => cached?.sampleImages || {});
 
   useEffect(() => {
     Promise.all([
@@ -35,7 +37,8 @@ export default function CategoriesPage() {
     ])
       .then(([catRes, prodRes]) => {
         const cats = catRes.data || [];
-        if (cats.length > 0) setCategories(cats);
+        const finalCats = cats.length > 0 ? cats : FALLBACK_CATEGORIES;
+        setCategories(finalCats);
 
         const list = prodRes.data?.content || [];
         const map = {};
@@ -47,6 +50,7 @@ export default function CategoriesPage() {
         });
         setCounts(map);
         setSampleImages(imgs);
+        writeCache('categories_summary', { categories: finalCats, counts: map, sampleImages: imgs });
       })
       .catch(() => {});
   }, []);
