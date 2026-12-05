@@ -1,5 +1,7 @@
 # PlayX
 
+🌐 **Live Website:** [Visit PlayX](https://playx-frontend.vercel.app/)
+
 Full-stack gaming accessories e-commerce web application built with React, Spring Boot, and MySQL.
 
 ## Tech Stack
