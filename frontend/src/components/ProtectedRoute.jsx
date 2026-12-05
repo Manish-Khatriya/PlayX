@@ -13,12 +13,13 @@ export function ProtectedRoute({ children }) {
 export function AdminRoute({ children }) {
   const { isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
-  const isAdminPortal = import.meta.env.VITE_APP_MODE === 'admin';
+  const standaloneAdmin = import.meta.env.VITE_APP_MODE === 'admin';
+  const adminLoginPath = standaloneAdmin ? '/login' : '/admin/login';
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to={adminLoginPath} state={{ from: location.pathname }} replace />;
   }
   if (!isAdmin) {
-    return <Navigate to={isAdminPortal ? '/login' : '/'} replace />;
+    return <Navigate to={adminLoginPath} replace />;
   }
   return children;
 }

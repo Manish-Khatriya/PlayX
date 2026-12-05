@@ -27,7 +27,17 @@ export function OfferProvider({ children }) {
   useEffect(() => {
     refreshOffers();
     const interval = setInterval(refreshOffers, 60 * 1000);
-    return () => clearInterval(interval);
+    const onFocus = () => refreshOffers();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshOffers();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [refreshOffers]);
 
   // Returns the highest-discount active offer matching a given product

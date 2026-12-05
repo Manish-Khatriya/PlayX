@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -28,8 +29,10 @@ public class FestivalOfferService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
 
+    private static final ZoneId STORE_ZONE = ZoneId.of("Asia/Kolkata");
+
     public List<FestivalOffer> getActiveOffers() {
-        return offerRepository.findCurrentlyActive(LocalDateTime.now());
+        return offerRepository.findCurrentlyActive(LocalDateTime.now(STORE_ZONE));
     }
 
     public Optional<FestivalOffer> getBestOfferForProduct(Product product) {
@@ -131,7 +134,7 @@ public class FestivalOfferService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Offer end time is required");
         }
         if (offer.getStartTime() == null) {
-            offer.setStartTime(LocalDateTime.now());
+            offer.setStartTime(LocalDateTime.now(STORE_ZONE));
         }
         if (!offer.getEndTime().isAfter(offer.getStartTime())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "End time must be after start time");

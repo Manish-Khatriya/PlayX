@@ -1,68 +1,95 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
-import api from '../services/api';
+import api, { getAuthStorageKeys, isAdminContext } from '../services/api';
 
 const AuthContext = createContext(null);
 
+function readStoredSession(pathname) {
+  const { tokenKey, userKey } = getAuthStorageKeys(pathname);
+  const storedToken = localStorage.getItem(tokenKey);
+  let storedUser = null;
+  try {
+    const saved = localStorage.getItem(userKey);
+    storedUser = saved ? JSON.parse(saved) : null;
+  } catch {
+    storedUser = null;
+  }
+  return { storedToken, storedUser };
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('playx_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [token, setToken] = useState(() => localStorage.getItem('playx_token'));
+  const location = useLocation();
+  const inAdminPortal = isAdminContext(location.pathname);
+
+  const [user, setUser] = useState(() => readStoredSession(window.location.pathname).storedUser);
+  const [token, setToken] = useState(() => readStoredSession(window.location.pathname).storedToken);
   const [loading, setLoading] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const persistAuth = useCallback((jwtToken, userData) => {
-    localStorage.setItem('playx_token', jwtToken);
-    localStorage.setItem('playx_user', JSON.stringify(userData));
-    setToken(jwtToken);
-    setUser(userData);
-  }, []);
+  // Sync session when switching between Storefront (/) and Admin (/admin) in the same tab
+  useEffect(() => {
+    const { storedToken, storedUser } = readStoredSession(location.pathname);
+    setToken(storedToken);
+    setUser(storedUser);
+  }, [inAdminPortal]);
 
-  const logout = useCallback((options = {}) => {
-    const isSilent = options === true || options?.silent === true;
+  const persistAuth = useCallback(
+    (jwtToken, userData) => {
+      const { tokenKey, userKey } = getAuthStorageKeys(location.pathname);
+      localStorage.setItem(tokenKey, jwtToken);
+      localStorage.setItem(userKey, JSON.stringify(userData));
+      setToken(jwtToken);
+      setUser(userData);
+    },
+    [location.pathname]
+  );
 
-    if (localStorage.getItem('playx_token')) {
-      api.post('/auth/logout').catch(() => {});
-    }
+  const logout = useCallback(
+    (options = {}) => {
+      const isSilent = options === true || options?.silent === true;
+      const { tokenKey, userKey } = getAuthStorageKeys(location.pathname);
 
-    if (isSilent) {
-      localStorage.removeItem('playx_token');
-      localStorage.removeItem('playx_user');
+      if (localStorage.getItem(tokenKey)) {
+        api.post('/auth/logout').catch(() => {});
+      }
+
+      if (isSilent) {
+        localStorage.removeItem(tokenKey);
+        localStorage.removeItem(userKey);
+        setToken(null);
+        setUser(null);
+        return;
+      }
+
+      // Visual logout feedback + clean full-page refresh so cart/wishlist/profile reset cleanly
+      setLoggingOut(true);
+      sessionStorage.setItem('playx_logout_toast', '1');
+      localStorage.removeItem(tokenKey);
+      localStorage.removeItem(userKey);
       setToken(null);
       setUser(null);
-      return;
-    }
 
-    // Visual logout feedback + clean full-page refresh so cart/wishlist/profile reset cleanly
-    setLoggingOut(true);
-    sessionStorage.setItem('playx_logout_toast', '1');
-    localStorage.removeItem('playx_token');
-    localStorage.removeItem('playx_user');
-    setToken(null);
-    setUser(null);
-
-    const isAdminPortal = import.meta.env.VITE_APP_MODE === 'admin';
-    setTimeout(() => {
-      window.location.replace(isAdminPortal ? '/login' : '/');
-    }, 650);
-  }, []);
+      const standaloneAdmin = import.meta.env.VITE_APP_MODE === 'admin';
+      const redirectTo = standaloneAdmin ? '/login' : inAdminPortal ? '/admin/login' : '/';
+      setTimeout(() => {
+        window.location.replace(redirectTo);
+      }, 650);
+    },
+    [location.pathname, inAdminPortal]
+  );
 
   const refreshProfile = useCallback(async () => {
-    if (!localStorage.getItem('playx_token')) return;
+    const { tokenKey, userKey } = getAuthStorageKeys(location.pathname);
+    if (!localStorage.getItem(tokenKey)) return;
     try {
       const res = await api.get('/auth/me');
-      localStorage.setItem('playx_user', JSON.stringify(res.data));
+      localStorage.setItem(userKey, JSON.stringify(res.data));
       setUser(res.data);
     } catch {
       logout({ silent: true });
     }
-  }, [logout]);
+  }, [location.pathname, logout]);
 
   useEffect(() => {
     if (token) {

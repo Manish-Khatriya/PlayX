@@ -12,7 +12,7 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const { login, loading } = useAuth();
+  const { login, logout, loading } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,8 +27,9 @@ export default function LoginPage() {
     return Object.keys(e).length === 0;
   };
 
-  const isAdminPortal = import.meta.env.VITE_APP_MODE === 'admin';
-  const storeUrl = import.meta.env.VITE_STORE_URL || 'http://localhost:5173';
+  const standaloneAdmin = import.meta.env.VITE_APP_MODE === 'admin';
+  const isAdminPortal = standaloneAdmin || location.pathname.startsWith('/admin');
+  const storeUrl = standaloneAdmin ? import.meta.env.VITE_STORE_URL || 'http://localhost:5173' : '/';
 
   const handleSubmit = async (ev) => {
     ev.preventDefault();
@@ -38,8 +39,7 @@ export default function LoginPage() {
       const userIsAdmin = userData.roles?.includes('ROLE_ADMIN');
 
       if (isAdminPortal && !userIsAdmin) {
-        localStorage.removeItem('playx_token');
-        localStorage.removeItem('playx_user');
+        logout({ silent: true });
         showToast('Access denied: Admin account required on Admin Portal.', 'error');
         return;
       }
@@ -87,7 +87,7 @@ export default function LoginPage() {
         )}
         {isAdminPortal ? (
           <span className="rounded-full bg-[#6D1CE8] px-3.5 py-1 text-xs font-bold text-white shadow-sm">
-            Admin Portal &middot; Port 5174
+            PlayX Admin Portal
           </span>
         ) : (
           <Link

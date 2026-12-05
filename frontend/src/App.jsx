@@ -129,6 +129,7 @@ export default function App() {
       <Routes>
         {/* Standalone Auth Routes */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
