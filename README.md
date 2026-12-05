@@ -1,31 +1,34 @@
 # PlayX
 
-Full-stack gaming accessories e-commerce web app built with React, Spring Boot, and MySQL.
+Full-stack gaming accessories e-commerce web application built with React, Spring Boot, and MySQL.
 
 ## Tech Stack
 
 - **Frontend:** React 18, Vite, Tailwind CSS, React Router, Axios
 - **Backend:** Java 21, Spring Boot 3.3, Spring Security (JWT), Spring Data JPA
 - **Database:** MySQL 8
-- **Integrations:** Razorpay (Test Mode), Google OAuth, Brevo Email API, Gemini API (store assistant)
+- **Integrations:** Razorpay (Test Mode), Google OAuth, Brevo Email API, Gemini API
 
 ## Features
 
-**Storefront**
-- Product catalog with server-side search, filters (category, brand, price, rating, connectivity), sorting, and pagination
-- Light and dark mode support
-- Shopping cart, wishlist, saved addresses, and order tracking with PDF invoices
-- Timed festival/flash offers with automatic price discounts and countdown banner
-- Promo codes (`PLAYXNEW20` for new users' first order, plus admin-managed coupons)
-- Razorpay checkout (UPI, cards, netbanking) with server-side signature verification and Cash on Delivery
-- Store assistant chat with live product, offer, coupon, and order lookup
+### Customer Storefront
+- **Catalog & Search:** Server-side product search, filtering (category, brand, price range, rating, discount, availability, connectivity), 7 sort options, grid/list view, and pagination.
+- **Product Pages:** Variant/color selection, technical specs, customer ratings & reviews, related products, Add to Cart, Buy Now, and Wishlist.
+- **Festival & Flash Offers:** Timed offers (store-wide, category-specific, or product-specific) with automatic live price deduction, countdown banner, and subtle festival entrance animations (Diwali, Holi, Christmas, New Year, Independence Day, Flash Sale).
+- **Cart & Promo Codes:** Server-side pricing calculation, festival savings breakdown in Order Summary, and stackable promo codes (including `PLAYXNEW20` restricted to new users' first order, one-time use).
+- **Checkout & Payments:** Saved delivery addresses, Standard/Express shipping options, Razorpay checkout (UPI, cards, netbanking) with server-side HMAC-SHA256 signature verification, and Cash on Delivery (COD).
+- **Orders & Invoices:** Order confirmation screen, 4-stage order tracking (`Ordered -> Shipped -> Out for Delivery -> Delivered`), downloadable PDF invoices, and 7-day cancel/return/replacement requests.
+- **Authentication & Security:** Email/password auth with BCrypt & JWT, Email OTP verification, Forgot/Reset Password via Brevo Email API, and Google Sign-In.
+- **PlayX AI Assistant:** Built-in chat assistant with live awareness of catalog products (at discounted prices), active festival offers, promo codes, and logged-in user order status.
+- **UI & Performance:** Light and dark mode toggle, responsive mobile layout, route-level code splitting, and client-side stale-while-revalidate caching.
 
-**Admin Panel**
-- Sales dashboard with revenue, order metrics, and charts
-- Product, category, and inventory management
-- Order status updates and payment history
-- Customer overview
-- Festival offers and promo code management
+### Admin Panel (`ROLE_ADMIN`)
+- **Dashboard & Analytics:** Live revenue, order, product, and customer stats with interactive sales charts and recent order tracking.
+- **Product, Category & Inventory Management:** Full CRUD for products and categories, stock tracking, and automatic discount calculations.
+- **Order & Payment Management:** View all customer orders, update fulfillment status, and inspect payment records.
+- **Customer Overview:** View registered customers, order history counts, and total spend.
+- **Offers & Promo Codes Manager:** Create, schedule, pause, edit, or delete timed festival/flash offers (store/category/product scope) and promo codes (percentage/flat, min order, max cap, new-user-only, and one-time-use rules).
+- **Mobile Responsive Admin:** Dedicated mobile card views across all admin pages.
 
 ## Project Structure
 
@@ -54,13 +57,14 @@ export JWT_SECRET=your_jwt_secret
 export RAZORPAY_KEY_ID=rzp_test_xxx
 export RAZORPAY_KEY_SECRET=your_razorpay_secret
 export GOOGLE_CLIENT_ID=your_google_client_id
+export BREVO_API_KEY=your_brevo_api_key
 export GEMINI_API_KEY=your_gemini_key
 
 cd backend
 mvn spring-boot:run
 ```
 
-The API runs on `http://localhost:8080` (or `SERVER_PORT` if set). Tables and sample data are created automatically on first run.
+The API runs on `http://localhost:8080` (or `SERVER_PORT` if configured). Database tables and initial catalog data are seeded automatically on first startup.
 
 ### 2. Frontend
 
@@ -73,9 +77,7 @@ npm run dev
 - Storefront: `http://localhost:5173`
 - Admin (separate dev port): `npm run dev:admin` (`http://localhost:5174`)
 
-## Default Accounts
+## Testing & Admin Access
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| Admin | `admin@playx.com` | `Admin@123` |
-| Customer | `user@playx.com` | `User@123` |
+- **Customer Storefront:** You can sign up with a new account (or Google Sign-In) directly on the site to test browsing, cart, promo codes, Razorpay test checkout, and order tracking.
+- **Admin Panel Access:** Admin credentials are kept private to prevent unauthorized changes on the live demo. If you're interested in testing the Admin Panel, feel free to message me directly and I'll share test access.
