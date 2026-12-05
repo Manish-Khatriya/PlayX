@@ -254,7 +254,7 @@ html.dark .divide-\[\#EFE8FA\] > :not([hidden]) ~ :not([hidden]) {
   border-color: #26203A;
 }
 
-html.dark .hover\:bg-\[\#F5EEFF\]:hover,
+html.dark .hover\:bg-\[\#F5EEFF\]:not([data-keep-light]):hover,
 html.dark .hover\:bg-\[\#FAF2FD\]:hover,
 html.dark .hover\:bg-\[\#F5F0FF\]:hover,
 html.dark .hover\:bg-\[\#F6EFEE\]:hover,

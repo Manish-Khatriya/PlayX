@@ -42,7 +42,7 @@ public class SecurityConfig {
                         "/api/auth/forgot-password",
                         "/api/auth/reset-password"
                 ).permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/health", "/api/products/**", "/api/categories/**", "/api/brands/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/health", "/api/offers/active", "/api/coupons/active", "/api/products/**", "/api/categories/**", "/api/brands/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/chat").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/products/*/reviews").authenticated()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

@@ -27,6 +27,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final BrandRepository brandRepository;
+    private final FestivalOfferService festivalOfferService;
 
     public Page<ProductDto> getProducts(
             String search,
@@ -132,6 +133,12 @@ public class ProductService {
     }
 
     public ProductDto toDto(Product p) {
+        BigDecimal effectivePrice = festivalOfferService.getEffectivePrice(p);
+        BigDecimal displayOriginal = (p.getOriginalPrice() != null && p.getOriginalPrice().compareTo(p.getPrice()) > 0)
+                ? p.getOriginalPrice()
+                : p.getPrice();
+        int effectiveDiscount = calculateDiscount(effectivePrice, displayOriginal);
+
         return ProductDto.builder()
                 .id(p.getId())
                 .name(p.getName())
@@ -141,9 +148,9 @@ public class ProductService {
                 .brandName(p.getBrand().getName())
                 .categoryId(p.getCategory().getId())
                 .categoryName(p.getCategory().getName())
-                .price(p.getPrice())
-                .originalPrice(p.getOriginalPrice())
-                .discountPercent(p.getDiscountPercent())
+                .price(effectivePrice)
+                .originalPrice(displayOriginal)
+                .discountPercent(effectiveDiscount)
                 .stockQuantity(p.getStockQuantity())
                 .rating(p.getRating())
                 .reviewCount(p.getReviewCount())

@@ -26,6 +26,7 @@ const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
 const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
+const AdminOffersPage = lazy(() => import('./pages/admin/AdminOffersPage'));
 const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'));
 const AdminCustomersPage = lazy(() => import('./pages/admin/AdminCustomersPage'));
 const AdminInventoryPage = lazy(() => import('./pages/admin/AdminInventoryPage'));
@@ -69,6 +70,7 @@ const adminRoutes = (
     <Route index element={<AdminDashboardPage />} />
     <Route path="products" element={<AdminProductsPage />} />
     <Route path="categories" element={<AdminCategoriesPage />} />
+    <Route path="offers" element={<AdminOffersPage />} />
     <Route path="orders" element={<AdminOrdersPage />} />
     <Route path="customers" element={<AdminCustomersPage />} />
     <Route path="inventory" element={<AdminInventoryPage />} />

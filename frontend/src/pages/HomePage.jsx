@@ -22,6 +22,7 @@ import RevealSection from '../components/RevealSection';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
+import { useOffers } from '../context/OfferContext';
 import { formatINR } from '../utils/formatters';
 import { readCache, writeCache } from '../utils/apiCache';
 
@@ -90,6 +91,8 @@ export default function HomePage() {
   const { addToCart } = useCart();
   const { showToast } = useToast();
   const { isDark } = useTheme();
+  const { offers } = useOffers();
+  const hasLiveOffer = offers.length > 0;
 
   // Smooth industry-standard 4-second promo carousel (pauses on hover)
   useEffect(() => {
@@ -151,7 +154,11 @@ export default function HomePage() {
   return (
     <div className="bg-[#F6EFEE] pb-10">
       {/* A. EXACT FIRST-SCREEN FULL-VIEWPORT HERO + TRUST BAR */}
-      <section className="relative w-full overflow-hidden bg-[#F6EFEE] pt-[84px] pb-4 sm:pt-[88px] lg:h-screen lg:min-h-[620px] lg:max-h-[900px] lg:flex lg:flex-col lg:justify-between">
+      <section
+        className={`relative w-full overflow-hidden bg-[#F6EFEE] ${
+          hasLiveOffer ? 'pt-4 sm:pt-5 lg:pt-[88px]' : 'pt-[84px] sm:pt-[88px]'
+        } pb-4 lg:h-screen lg:min-h-[620px] lg:max-h-[900px] lg:flex lg:flex-col lg:justify-between`}
+      >
         {/* Widescreen Studio Backdrop — switches seamlessly between Light & Dark Obsidian Studio scenes */}
         <img
           src={
@@ -160,7 +167,9 @@ export default function HomePage() {
               : '/images/hero-studio-scene-neon-dual.jpg?v=soft5'
           }
           alt="PlayX Gaming Headset and Controller on Neon Dual-Lit Pedestal"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_42%] lg:scale-[0.98] lg:-translate-x-10 select-none"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_42%] lg:scale-[0.96] lg:-translate-x-10 ${
+            hasLiveOffer ? 'lg:translate-y-4' : ''
+          } select-none`}
         />
 
         {/* Subtle left readability wash on mobile/tablet only so text stays razor sharp */}

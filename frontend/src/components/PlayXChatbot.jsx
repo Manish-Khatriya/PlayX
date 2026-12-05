@@ -15,16 +15,16 @@ import { formatINR } from '../utils/formatters';
 import { useCart } from '../context/CartContext';
 
 const INITIAL_SUGGESTIONS = [
+  'Active festival offers?',
+  'Any promo code?',
   'Best headsets under ₹15,000',
-  'Top gaming keyboards',
   'Track my order',
-  'Any coupon code?',
 ];
 
 const WELCOME_MSG = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Hey gamer! 🎮 Main PlayX AI Assistant hun. Budget ke hisaab se gaming gear dhundna ho, order track karna ho, ya delivery/coupon puchna ho — bas message karo!',
+  text: 'Hey gamer! 🎮 Main PlayX AI Assistant hun. Live festival offers, promo codes (jaise PLAYXNEW20), budget gaming gear, ya order tracking — kuch bhi pucho!',
   products: [],
   suggestions: INITIAL_SUGGESTIONS,
   poweredBy: 'PlayX AI',
@@ -227,6 +227,11 @@ export default function PlayXChatbot() {
                               <span className="font-extrabold text-[#6D1CE8]">
                                 {formatINR(p.price)}
                               </span>
+                              {p.originalPrice && Number(p.originalPrice) > Number(p.price) && (
+                                <span className="text-[10px] text-[#9A8FA8] line-through">
+                                  {formatINR(p.originalPrice)}
+                                </span>
+                              )}
                               {p.rating && (
                                 <span className="inline-flex items-center gap-0.5 text-[#6B5F6B]">
                                   <Star className="h-3 w-3 fill-amber-400 text-amber-400" />

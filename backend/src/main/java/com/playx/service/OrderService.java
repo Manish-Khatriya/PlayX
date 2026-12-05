@@ -28,6 +28,7 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final PaymentRepository paymentRepository;
     private final CartService cartService;
+    private final FestivalOfferService festivalOfferService;
     private final InvoicePdfService invoicePdfService;
     private final EmailService emailService;
     private final SecurityUtils securityUtils;
@@ -86,14 +87,15 @@ public class OrderService {
 
         for (CartItem ci : cart.getItems()) {
             Product p = ci.getProduct();
+            BigDecimal unitPrice = festivalOfferService.getEffectivePrice(p);
             OrderItem oi = OrderItem.builder()
                     .order(order)
                     .product(p)
                     .productName(p.getName())
                     .productImage(p.getImageUrl())
-                    .unitPrice(p.getPrice())
+                    .unitPrice(unitPrice)
                     .quantity(ci.getQuantity())
-                    .lineTotal(p.getPrice().multiply(BigDecimal.valueOf(ci.getQuantity())))
+                    .lineTotal(unitPrice.multiply(BigDecimal.valueOf(ci.getQuantity())))
                     .selectedColor(ci.getSelectedColor())
                     .build();
             order.getItems().add(oi);

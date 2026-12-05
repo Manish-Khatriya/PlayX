@@ -61,6 +61,8 @@ public class CartDtos {
         private BigDecimal discount;
         private BigDecimal grandTotal;
         private String couponCode;
+        private BigDecimal festivalSavings;
+        private String festivalOfferTitle;
         private Integer totalItems;
     }
 }

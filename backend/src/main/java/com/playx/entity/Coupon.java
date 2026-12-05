@@ -37,6 +37,17 @@ public class Coupon {
     @Builder.Default
     private Boolean active = true;
 
+    @Column(name = "new_users_only")
+    @Builder.Default
+    private Boolean newUsersOnly = false;
+
+    @Column(name = "one_time_per_user")
+    @Builder.Default
+    private Boolean oneTimePerUser = false;
+
+    @Column(length = 220)
+    private String description;
+
     @Column(name = "expiry_date")
     private LocalDateTime expiryDate;
 }

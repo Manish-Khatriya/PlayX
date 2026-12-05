@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Trash2,
@@ -10,6 +10,7 @@ import {
   X,
   ShieldCheck,
 } from 'lucide-react';
+import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { formatINR } from '../utils/formatters';
@@ -19,13 +20,21 @@ export default function CartPage() {
   const { isAuthenticated } = useAuth();
   const [couponInput, setCouponInput] = useState('');
   const [applying, setApplying] = useState(false);
+  const [activeCoupons, setActiveCoupons] = useState([]);
   const navigate = useNavigate();
 
-  const handleApplyCoupon = async (e) => {
-    e.preventDefault();
-    if (!couponInput.trim()) return;
+  useEffect(() => {
+    api.get('/coupons/active')
+      .then((res) => setActiveCoupons(res.data || []))
+      .catch(() => setActiveCoupons([]));
+  }, []);
+
+  const handleApplyCoupon = async (e, overrideCode) => {
+    if (e) e.preventDefault();
+    const code = (overrideCode ?? couponInput).trim();
+    if (!code) return;
     setApplying(true);
-    const ok = await applyCoupon(couponInput.trim());
+    const ok = await applyCoupon(code);
     if (ok) setCouponInput('');
     setApplying(false);
   };
@@ -175,39 +184,64 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* Coupon Code Card */}
-            <div className="playx-card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2.5">
-                <Tag className="h-5 w-5 text-playx-primary" />
-                <div>
-                  <p className="text-sm font-semibold text-playx-text">Have a Promo Code?</p>
-                  <p className="text-xs text-playx-muted">
-                    Try <span className="font-bold text-playx-primary">PLAYX10</span> (10% off) or{' '}
-                    <span className="font-bold text-playx-primary">GAMER500</span> (₹500 off)
-                  </p>
+            {/* Coupon / Promo Code Card */}
+            <div className="playx-card space-y-4 p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2.5">
+                  <Tag className="h-5 w-5 text-playx-primary shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-playx-text">Have a Promo Code?</p>
+                    <p className="text-xs text-playx-muted">
+                      Enter a promo code or tap an available offer below
+                    </p>
+                  </div>
                 </div>
+
+                {cart.couponCode ? (
+                  <div className="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35">
+                    <span>Applied: {cart.couponCode}</span>
+                    <button onClick={removeCoupon} className="hover:text-emerald-900 dark:hover:text-white">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleApplyCoupon} className="flex w-full sm:w-auto gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      placeholder="Enter Promo Code"
+                      className="playx-input flex-1 sm:w-44 py-2 text-xs uppercase min-w-0"
+                    />
+                    <button type="submit" disabled={applying} className="btn-primary py-2 px-4 text-xs shrink-0">
+                      Apply
+                    </button>
+                  </form>
+                )}
               </div>
 
-              {cart.couponCode ? (
-                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 border border-emerald-200">
-                  <span>Applied: {cart.couponCode}</span>
-                  <button onClick={removeCoupon} className="hover:text-emerald-900">
-                    <X className="h-4 w-4" />
-                  </button>
+              {!cart.couponCode && activeCoupons.length > 0 && (
+                <div className="flex flex-wrap gap-2 border-t border-playx-border/60 pt-3">
+                  {activeCoupons.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      disabled={applying}
+                      onClick={() => handleApplyCoupon(null, c.code)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-[#6D28D9]/45 bg-[#FAF7FF] dark:bg-[#1B162C] px-3 py-1.5 text-xs transition hover:border-[#6D28D9] hover:bg-[#F3E8FF] dark:hover:bg-[#261E42]"
+                    >
+                      <span className="font-mono font-extrabold text-[#6D28D9] dark:text-[#C4B5FD]">
+                        {c.code}
+                      </span>
+                      <span className="text-playx-muted">
+                        ({c.discountType === 'PERCENTAGE'
+                          ? `${Number(c.discountValue)}% OFF`
+                          : `₹${Number(c.discountValue)} OFF`}
+                        {c.newUsersOnly ? ' • New Users' : ''})
+                      </span>
+                    </button>
+                  ))}
                 </div>
-              ) : (
-                <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Enter Coupon Code"
-                    className="playx-input w-44 py-2 text-xs uppercase"
-                  />
-                  <button type="submit" disabled={applying} className="btn-primary py-2 text-xs">
-                    Apply
-                  </button>
-                </form>
               )}
             </div>
           </div>
@@ -228,6 +262,17 @@ export default function CartPage() {
                     {Number(cart.shippingCharge) === 0 ? 'Free' : formatINR(cart.shippingCharge)}
                   </span>
                 </div>
+                {Number(cart.festivalSavings) > 0 && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-purple-50 dark:bg-[#231B3D] border border-purple-200/70 dark:border-[#3A2E63] px-3 py-2 text-xs text-[#6D28D9] dark:text-[#C4B5FD]">
+                    <span className="font-semibold truncate">
+                      ✨ {cart.festivalOfferTitle || 'Festival Offer'}
+                    </span>
+                    <span className="font-extrabold shrink-0">
+                      -{formatINR(cart.festivalSavings)} saved
+                    </span>
+                  </div>
+                )}
+
                 {Number(cart.discount) > 0 && (
                   <div className="flex justify-between text-emerald-600">
                     <span>Discount ({cart.couponCode})</span>

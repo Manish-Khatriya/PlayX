@@ -27,6 +27,8 @@ public class CartService {
     private final CartRepository cartRepository;
     private final ProductRepository productRepository;
     private final CouponRepository couponRepository;
+    private final OrderRepository orderRepository;
+    private final FestivalOfferService festivalOfferService;
     private final SecurityUtils securityUtils;
 
     @Transactional
@@ -137,6 +139,25 @@ public class CartService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "This coupon has expired");
         }
 
+        if (Boolean.TRUE.equals(coupon.getNewUsersOnly())) {
+            long previousOrders = orderRepository.countByUserIdAndOrderStatusNot(user.getId(), "CANCELLED");
+            if (previousOrders > 0) {
+                throw new ApiException(
+                        HttpStatus.BAD_REQUEST,
+                        "This promo code is only valid for new users on their first order!"
+                );
+            }
+        }
+
+        if (Boolean.TRUE.equals(coupon.getOneTimePerUser()) || Boolean.TRUE.equals(coupon.getNewUsersOnly())) {
+            boolean alreadyUsed = orderRepository.existsByUserIdAndCouponCodeIgnoreCaseAndOrderStatusNot(
+                    user.getId(), coupon.getCode(), "CANCELLED"
+            );
+            if (alreadyUsed) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "You have already used this promo code!");
+            }
+        }
+
         BigDecimal subtotal = calculateSubtotal(cart);
         if (coupon.getMinOrderAmount() != null && subtotal.compareTo(coupon.getMinOrderAmount()) < 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Minimum order amount of ₹" + coupon.getMinOrderAmount() + " required");
@@ -164,7 +185,8 @@ public class CartService {
 
     public BigDecimal calculateSubtotal(Cart cart) {
         return cart.getItems().stream()
-                .map(i -> i.getProduct().getPrice().multiply(BigDecimal.valueOf(i.getQuantity())))
+                .map(i -> festivalOfferService.getEffectivePrice(i.getProduct())
+                        .multiply(BigDecimal.valueOf(i.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -196,18 +218,21 @@ public class CartService {
 
     public CartResponse buildCartResponse(Cart cart) {
         List<CartItemDto> itemDtos = cart.getItems().stream()
-                .map(i -> CartItemDto.builder()
-                        .id(i.getId())
-                        .productId(i.getProduct().getId())
-                        .productName(i.getProduct().getName())
-                        .brandName(i.getProduct().getBrand().getName())
-                        .productImage(i.getProduct().getImageUrl())
-                        .unitPrice(i.getProduct().getPrice())
-                        .quantity(i.getQuantity())
-                        .lineTotal(i.getProduct().getPrice().multiply(BigDecimal.valueOf(i.getQuantity())))
-                        .selectedColor(i.getSelectedColor())
-                        .availableStock(i.getProduct().getStockQuantity())
-                        .build())
+                .map(i -> {
+                    BigDecimal unitPrice = festivalOfferService.getEffectivePrice(i.getProduct());
+                    return CartItemDto.builder()
+                            .id(i.getId())
+                            .productId(i.getProduct().getId())
+                            .productName(i.getProduct().getName())
+                            .brandName(i.getProduct().getBrand().getName())
+                            .productImage(i.getProduct().getImageUrl())
+                            .unitPrice(unitPrice)
+                            .quantity(i.getQuantity())
+                            .lineTotal(unitPrice.multiply(BigDecimal.valueOf(i.getQuantity())))
+                            .selectedColor(i.getSelectedColor())
+                            .availableStock(i.getProduct().getStockQuantity())
+                            .build();
+                })
                 .toList();
 
         BigDecimal subtotal = calculateSubtotal(cart);
@@ -216,6 +241,24 @@ public class CartService {
         BigDecimal grandTotal = subtotal.add(shipping).subtract(discount).max(BigDecimal.ZERO);
         int totalItems = cart.getItems().stream().mapToInt(CartItem::getQuantity).sum();
 
+        BigDecimal festivalSavings = BigDecimal.ZERO;
+        String festivalOfferTitle = null;
+        for (CartItem ci : cart.getItems()) {
+            Product prod = ci.getProduct();
+            BigDecimal basePrice = prod.getPrice() != null ? prod.getPrice() : BigDecimal.ZERO;
+            BigDecimal effPrice = festivalOfferService.getEffectivePrice(prod);
+            if (basePrice.compareTo(effPrice) > 0) {
+                festivalSavings = festivalSavings.add(
+                        basePrice.subtract(effPrice).multiply(BigDecimal.valueOf(ci.getQuantity()))
+                );
+                if (festivalOfferTitle == null) {
+                    festivalOfferTitle = festivalOfferService.getBestOfferForProduct(prod)
+                            .map(FestivalOffer::getTitle)
+                            .orElse("Festival Offer");
+                }
+            }
+        }
+
         return CartResponse.builder()
                 .items(itemDtos)
                 .subtotal(subtotal)
@@ -223,6 +266,8 @@ public class CartService {
                 .discount(discount)
                 .grandTotal(grandTotal)
                 .couponCode(cart.getCoupon() != null ? cart.getCoupon().getCode() : null)
+                .festivalSavings(festivalSavings)
+                .festivalOfferTitle(festivalOfferTitle)
                 .totalItems(totalItems)
                 .build();
     }

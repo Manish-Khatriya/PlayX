@@ -3,6 +3,7 @@ import { Heart, ShoppingCart, Star, Wifi, Usb, Bluetooth, Cable } from 'lucide-r
 import { formatINR } from '../utils/formatters';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useOffers } from '../context/OfferContext';
 
 const ConnectivityIcon = ({ type }) => {
   const t = (type || '').toLowerCase();
@@ -15,13 +16,21 @@ const ConnectivityIcon = ({ type }) => {
 export default function ProductCard({ product, view = 'grid', variant = 'default', largeImage = false }) {
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const { getBestOfferForProduct } = useOffers();
   const wishlisted = isWishlisted(product.id);
   const inStock = product.inStock !== false && (product.stockQuantity ?? 1) > 0;
+  const activeOffer = getBestOfferForProduct(product);
 
   if (variant === 'featured') {
     return (
       <div className="playx-snake-card group hover:-translate-y-1">
         <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[23px] bg-gradient-to-b from-[#F3ECF2] via-[#F7F2F5] to-white dark:from-[#171326] dark:via-[#13101E] dark:to-[#0F0C18] p-4">
+          {/* Active Festival/Flash Offer Pill */}
+          {activeOffer && (
+            <span className="absolute left-4 top-4 z-10 rounded-full bg-gradient-to-r from-[#E000C8] to-[#6D28D9] px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-sm">
+              +{activeOffer.discountPercent}% OFFER
+            </span>
+          )}
           {/* Top-right Minimal Heart */}
           <button
             onClick={() => toggleWishlist(product.id)}
@@ -194,11 +203,15 @@ export default function ProductCard({ product, view = 'grid', variant = 'default
   return (
     <div className="playx-card group flex flex-col overflow-hidden hover:border-[#6C2BD9]/50 hover:shadow-card-hover hover:-translate-y-1">
       <div className="relative h-56 w-full overflow-hidden bg-[#F4EEF6]">
-        {product.discountPercent > 0 && (
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-[#6C2BD9] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+        {activeOffer ? (
+          <span className="absolute left-3 top-3 z-10 rounded-full bg-gradient-to-r from-[#E000C8] to-[#6D28D9] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
+            {activeOffer.discountPercent}% OFF &bull; Offer
+          </span>
+        ) : product.discountPercent > 0 ? (
+          <span className="absolute left-3 top-3 z-10 rounded-full bg-[#6D28D9] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
             {product.discountPercent}% OFF
           </span>
-        )}
+        ) : null}
         <button
           onClick={() => toggleWishlist(product.id)}
           className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-all ${

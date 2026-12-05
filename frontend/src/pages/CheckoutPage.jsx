@@ -552,6 +552,16 @@ export default function CheckoutPage() {
                     : formatINR(Number(cart.shippingCharge) + expressFee)}
                 </span>
               </div>
+              {Number(cart.festivalSavings) > 0 && (
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-purple-50 dark:bg-[#231B3D] border border-purple-200/70 dark:border-[#3A2E63] px-3 py-2 text-xs text-[#6D28D9] dark:text-[#C4B5FD]">
+                  <span className="font-semibold truncate">
+                    ✨ {cart.festivalOfferTitle || 'Festival Offer'}
+                  </span>
+                  <span className="font-extrabold shrink-0">
+                    -{formatINR(cart.festivalSavings)} saved
+                  </span>
+                </div>
+              )}
               {Number(cart.discount) > 0 && (
                 <div className="flex justify-between text-emerald-600">
                   <span>Discount</span>
