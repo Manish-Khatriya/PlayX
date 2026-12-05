@@ -36,7 +36,9 @@ export default function AdminAnalyticsPage() {
       acc[key] = (acc[key] || 0) + Number(p.salesCount || 0);
       return acc;
     }, {})
-  ).map(([label, value]) => ({ label, value }));
+  )
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => b.value - a.value);
 
   return (
     <div className="space-y-6">

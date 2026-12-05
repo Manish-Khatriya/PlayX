@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, AlertCircle, RefreshCw, RotateCcw } from 'lucide-react';
+import { CheckCircle2, AlertCircle, RefreshCw, RotateCcw, ChevronDown, Check } from 'lucide-react';
 import api from '../../services/api';
 import { formatINR, formatDate, getStatusBadgeStyle } from '../../utils/formatters';
 import { useToast } from '../../context/ToastContext';
@@ -22,6 +22,65 @@ const ORDER_STATUSES = [
 ];
 
 const PAYMENT_STATUSES = ['PENDING', 'PAID', 'FAILED', 'REFUNDED'];
+
+function StatusDropdown({ value, options, disabled, onChange, buttonClassName = '' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleClickOutside = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [open]);
+
+  const currentOpt = options.find((o) => o.value === value);
+
+  return (
+    <div ref={ref} className="relative w-full">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((p) => !p)}
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-colors disabled:opacity-50 ${buttonClassName}`}
+      >
+        <span className="truncate">{currentOpt?.label || value}</span>
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-[#DCE5F2] dark:border-[#2F274B] bg-white dark:bg-[#171326] p-1 shadow-xl">
+          {options.map((opt) => {
+            const active = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                disabled={opt.disabled}
+                onClick={() => {
+                  setOpen(false);
+                  if (!active && !opt.disabled) onChange(opt.value);
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                  opt.disabled
+                    ? 'cursor-not-allowed opacity-45 text-[#64748B]'
+                    : active
+                    ? 'bg-[#EEF2FF] dark:bg-[#271F45] font-bold text-[#6D28D9] dark:text-[#C4B5FD]'
+                    : 'font-medium text-[#1F3A5F] dark:text-[#E9E4F5] hover:bg-[#F5F8FC] dark:hover:bg-[#221B38]'
+                }`}
+              >
+                <span className="truncate">{opt.label}</span>
+                {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
@@ -148,26 +207,21 @@ export default function AdminOrdersPage() {
                     Payment ({ord.paymentMethod})
                   </label>
                   <div className="flex items-center gap-2">
-                    <select
-                      value={ord.paymentStatus}
-                      disabled={updatingId === `pay-${ord.id}`}
-                      onChange={(e) => handlePaymentStatusChange(ord.id, e.target.value)}
-                      className={`flex-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold focus:outline-none ${getStatusBadgeStyle(
-                        ord.paymentStatus
-                      )}`}
-                    >
-                      {PAYMENT_STATUSES.map((ps) => (
-                        <option key={ps} value={ps} className="bg-white text-[#1F3A5F]">
-                          {ps}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex-1 min-w-0">
+                      <StatusDropdown
+                        value={ord.paymentStatus}
+                        disabled={updatingId === `pay-${ord.id}`}
+                        onChange={(val) => handlePaymentStatusChange(ord.id, val)}
+                        buttonClassName={getStatusBadgeStyle(ord.paymentStatus)}
+                        options={PAYMENT_STATUSES.map((ps) => ({ value: ps, label: ps }))}
+                      />
+                    </div>
                     {!isPaid && ord.paymentStatus !== 'REFUNDED' && (
                       <button
                         type="button"
                         disabled={updatingId === `pay-${ord.id}`}
                         onClick={() => handlePaymentStatusChange(ord.id, 'PAID')}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm shrink-0"
+                        className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-bold text-white shadow-sm shrink-0"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Paid
@@ -180,22 +234,20 @@ export default function AdminOrdersPage() {
                   <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                     Order Status
                   </label>
-                  <select
+                  <StatusDropdown
                     value={ord.orderStatus}
                     disabled={updatingId === `ord-${ord.id}`}
-                    onChange={(e) => handleStatusChange(ord, e.target.value)}
-                    className="w-full rounded-lg border border-[#CBD5E1] bg-white py-1.5 px-2.5 text-xs font-semibold text-[#1F3A5F] focus:border-[#5AA9E6] focus:outline-none"
-                  >
-                    {ORDER_STATUSES.map((s) => {
+                    onChange={(val) => handleStatusChange(ord, val)}
+                    buttonClassName="border-[#CBD5E1] bg-white text-[#1F3A5F]"
+                    options={ORDER_STATUSES.map((s) => {
                       const locked = s === 'DELIVERED' && !isPaid;
-                      return (
-                        <option key={s} value={s} disabled={locked}>
-                          {s.replaceAll('_', ' ')}
-                          {locked ? ' (Mark Paid first)' : ''}
-                        </option>
-                      );
+                      return {
+                        value: s,
+                        label: `${s.replaceAll('_', ' ')}${locked ? ' (Mark Paid first)' : ''}`,
+                        disabled: locked,
+                      };
                     })}
-                  </select>
+                  />
                 </div>
               </div>
             </div>

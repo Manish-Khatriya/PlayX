@@ -335,31 +335,39 @@ export function SalesBarChart({ data = [] }) {
   const maxVal = Math.max(...bars.map((b) => Number(b.value || 0)), 1);
 
   return (
-    <div className="flex h-52 items-end justify-between gap-3 pt-4 px-1">
-      {bars.map((bar, idx) => {
-        const pct = Math.max(12, Math.round((Number(bar.value || 0) / maxVal) * 100));
-        const isPeak = Number(bar.value) === maxVal;
-        return (
-          <div key={bar.label + idx} className="group flex flex-1 flex-col items-center gap-2">
-            <span className="text-[11px] font-bold text-[#1F3A5F] opacity-85 group-hover:opacity-100">
-              {bar.value}
-            </span>
-            <div className="flex h-36 w-full max-w-[44px] items-end rounded-xl bg-[#F5F8FC] p-1 border border-[#E5ECF6]/80">
-              <div
-                style={{ height: `${pct}%` }}
-                className={`w-full rounded-lg transition-all duration-300 ${
-                  isPeak
-                    ? 'bg-gradient-to-t from-[#1F3A5F] to-[#5AA9E6]'
-                    : 'bg-[#5AA9E6]/75 group-hover:bg-[#1F3A5F]'
-                }`}
-              />
+    <div className="w-full overflow-x-auto pb-2">
+      <div className="flex h-52 min-w-max items-end justify-between gap-3 sm:gap-4 pt-4 px-1">
+        {bars.map((bar, idx) => {
+          const pct = Math.max(12, Math.round((Number(bar.value || 0) / maxVal) * 100));
+          const isPeak = Number(bar.value) === maxVal;
+          return (
+            <div
+              key={bar.label + idx}
+              className="group flex w-[60px] sm:w-[70px] shrink-0 flex-col items-center gap-2"
+            >
+              <span className="text-[11px] font-bold text-[#1F3A5F] opacity-85 group-hover:opacity-100">
+                {bar.value}
+              </span>
+              <div className="flex h-36 w-9 sm:w-10 items-end rounded-xl bg-[#F5F8FC] p-1 border border-[#E5ECF6]/80">
+                <div
+                  style={{ height: `${pct}%` }}
+                  className={`w-full rounded-lg transition-all duration-300 ${
+                    isPeak
+                      ? 'bg-gradient-to-t from-[#1F3A5F] to-[#5AA9E6]'
+                      : 'bg-[#5AA9E6]/75 group-hover:bg-[#1F3A5F]'
+                  }`}
+                />
+              </div>
+              <span
+                title={bar.label}
+                className="w-full truncate text-center text-[11px] font-medium text-[#6A789A]"
+              >
+                {bar.label}
+              </span>
             </div>
-            <span className="truncate max-w-[68px] text-[11px] font-medium text-[#6A789A]">
-              {bar.label}
-            </span>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
