@@ -3,6 +3,7 @@ package com.playx.service;
 import com.playx.dto.ProductDtos.*;
 import com.playx.entity.Brand;
 import com.playx.entity.Category;
+import com.playx.entity.FestivalOffer;
 import com.playx.entity.Product;
 import com.playx.exception.ResourceNotFoundException;
 import com.playx.repository.BrandRepository;
@@ -56,7 +57,8 @@ public class ProductService {
         Sort sort = resolveSort(sortBy);
         Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 50), sort);
 
-        return productRepository.findAll(spec, pageable).map(this::toDto);
+        List<FestivalOffer> activeOffers = festivalOfferService.getActiveOffers();
+        return productRepository.findAll(spec, pageable).map(p -> toDto(p, activeOffers));
     }
 
     public ProductDto getProductById(Long id) {
@@ -133,7 +135,11 @@ public class ProductService {
     }
 
     public ProductDto toDto(Product p) {
-        BigDecimal effectivePrice = festivalOfferService.getEffectivePrice(p);
+        return toDto(p, festivalOfferService.getActiveOffers());
+    }
+
+    public ProductDto toDto(Product p, List<FestivalOffer> activeOffers) {
+        BigDecimal effectivePrice = festivalOfferService.getEffectivePrice(p, activeOffers);
         BigDecimal displayOriginal = (p.getOriginalPrice() != null && p.getOriginalPrice().compareTo(p.getPrice()) > 0)
                 ? p.getOriginalPrice()
                 : p.getPrice();

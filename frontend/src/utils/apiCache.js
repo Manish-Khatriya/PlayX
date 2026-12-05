@@ -2,7 +2,7 @@
 const PREFIX = 'playx_cache_v1:';
 const memoryCache = new Map();
 
-export function readCache(key, maxAgeMs = 15 * 60 * 1000) {
+export function readCache(key, maxAgeMs = 24 * 60 * 60 * 1000) {
   const fullKey = PREFIX + key;
   const now = Date.now();
 

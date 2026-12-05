@@ -17,7 +17,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  timeout: 45000,
 });
 
 api.interceptors.request.use(
@@ -35,8 +35,24 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
+  async (error) => {
+    const config = error.config;
+    const status = error.response?.status;
+
+    // Auto-retry once for safe GET requests during Render cold start or transient network hiccup
+    const isRetryable =
+      config &&
+      !config._retried &&
+      String(config.method || 'get').toLowerCase() === 'get' &&
+      (!error.response || status === 502 || status === 503 || status === 504);
+
+    if (isRetryable) {
+      config._retried = true;
+      await new Promise((r) => setTimeout(r, 1500));
+      return api(config);
+    }
+
+    if (status === 401) {
       const currentPath = window.location.pathname;
       if (!currentPath.includes('/login') && !currentPath.includes('/register')) {
         const { tokenKey, userKey } = getAuthStorageKeys(currentPath);

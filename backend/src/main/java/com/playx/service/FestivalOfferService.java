@@ -30,15 +30,34 @@ public class FestivalOfferService {
     private final ProductRepository productRepository;
 
     private static final ZoneId STORE_ZONE = ZoneId.of("Asia/Kolkata");
+    private static final long ACTIVE_CACHE_TTL_MS = 30_000L;
+
+    private volatile List<FestivalOffer> cachedActiveOffers;
+    private volatile long activeCacheUpdatedAt = 0L;
 
     public List<FestivalOffer> getActiveOffers() {
-        return offerRepository.findCurrentlyActive(LocalDateTime.now(STORE_ZONE));
+        long nowMs = System.currentTimeMillis();
+        List<FestivalOffer> snapshot = cachedActiveOffers;
+        if (snapshot != null && (nowMs - activeCacheUpdatedAt) < ACTIVE_CACHE_TTL_MS) {
+            return snapshot;
+        }
+        List<FestivalOffer> fresh = offerRepository.findCurrentlyActive(LocalDateTime.now(STORE_ZONE));
+        cachedActiveOffers = fresh;
+        activeCacheUpdatedAt = nowMs;
+        return fresh;
+    }
+
+    public void evictActiveCache() {
+        cachedActiveOffers = null;
+        activeCacheUpdatedAt = 0L;
     }
 
     public Optional<FestivalOffer> getBestOfferForProduct(Product product) {
-        if (product == null) return Optional.empty();
-        List<FestivalOffer> activeOffers = getActiveOffers();
-        if (activeOffers.isEmpty()) return Optional.empty();
+        return getBestOfferForProduct(product, getActiveOffers());
+    }
+
+    public Optional<FestivalOffer> getBestOfferForProduct(Product product, List<FestivalOffer> activeOffers) {
+        if (product == null || activeOffers == null || activeOffers.isEmpty()) return Optional.empty();
 
         Long productId = product.getId();
         Long categoryId = product.getCategory() != null ? product.getCategory().getId() : null;
@@ -58,8 +77,12 @@ public class FestivalOfferService {
     }
 
     public BigDecimal getEffectivePrice(Product product) {
+        return getEffectivePrice(product, getActiveOffers());
+    }
+
+    public BigDecimal getEffectivePrice(Product product, List<FestivalOffer> activeOffers) {
         if (product == null || product.getPrice() == null) return BigDecimal.ZERO;
-        Optional<FestivalOffer> bestOffer = getBestOfferForProduct(product);
+        Optional<FestivalOffer> bestOffer = getBestOfferForProduct(product, activeOffers);
         if (bestOffer.isEmpty() || bestOffer.get().getDiscountPercent() == null || bestOffer.get().getDiscountPercent() <= 0) {
             return product.getPrice();
         }
@@ -78,7 +101,9 @@ public class FestivalOfferService {
     public FestivalOffer createOffer(FestivalOffer req) {
         validateAndHydrate(req);
         req.setId(null);
-        return offerRepository.save(req);
+        FestivalOffer saved = offerRepository.save(req);
+        evictActiveCache();
+        return saved;
     }
 
     @Transactional
@@ -100,7 +125,9 @@ public class FestivalOfferService {
         if (req.getActive() != null) {
             existing.setActive(req.getActive());
         }
-        return offerRepository.save(existing);
+        FestivalOffer saved = offerRepository.save(existing);
+        evictActiveCache();
+        return saved;
     }
 
     @Transactional
@@ -108,7 +135,9 @@ public class FestivalOfferService {
         FestivalOffer existing = offerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Offer not found"));
         existing.setActive(!Boolean.TRUE.equals(existing.getActive()));
-        return offerRepository.save(existing);
+        FestivalOffer saved = offerRepository.save(existing);
+        evictActiveCache();
+        return saved;
     }
 
     @Transactional
@@ -117,6 +146,7 @@ public class FestivalOfferService {
             throw new ResourceNotFoundException("Offer not found");
         }
         offerRepository.deleteById(id);
+        evictActiveCache();
     }
 
     private void validateAndHydrate(FestivalOffer offer) {
