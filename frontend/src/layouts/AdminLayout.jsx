@@ -139,7 +139,7 @@ export default function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F5F8FC] text-[#222831]">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#F5F8FC] text-[#222831]">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-[#E5ECF6] bg-white lg:block sticky top-0 h-screen">
         {SidebarContent}
@@ -167,18 +167,18 @@ export default function AdminLayout() {
       {/* Main Content Wrapper */}
       <div className="flex flex-1 flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#E5ECF6] bg-white/90 px-4 sm:px-6 lg:px-8 backdrop-blur-md">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 sm:gap-4 border-b border-[#E5ECF6] bg-white/90 px-3 sm:px-6 lg:px-8 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
-              className="rounded-xl p-2 text-[#1F3A5F] hover:bg-[#F5F8FC] lg:hidden"
+              className="rounded-xl p-2 text-[#1F3A5F] hover:bg-[#F5F8FC] lg:hidden shrink-0"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <p className="text-xs font-medium text-[#6A789A]">PlayX Console</p>
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#1F3A5F] leading-tight">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-medium text-[#6A789A] truncate">PlayX Console</p>
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#1F3A5F] leading-tight truncate">
                 Welcome Admin
               </h2>
             </div>
@@ -266,7 +266,7 @@ export default function AdminLayout() {
         </header>
 
         {/* Main View */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>

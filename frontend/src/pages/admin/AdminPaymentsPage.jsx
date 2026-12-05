@@ -53,7 +53,50 @@ export default function AdminPaymentsPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-6 shadow-card overflow-x-auto">
+      {/* Mobile Payment Cards (< md) */}
+      <div className="space-y-3 md:hidden">
+        {orders.map((o) => (
+          <div
+            key={o.id}
+            className="rounded-2xl border border-[#E5ECF6] bg-white p-4 shadow-card space-y-2.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-[#1F3A5F]">#{o.orderNumber}</p>
+                <p className="text-xs text-[#222831] truncate">{o.customerName}</p>
+              </div>
+              <span className="font-display text-sm font-extrabold text-[#222831] shrink-0">
+                {formatINR(o.grandTotal)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5ECF6] pt-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F8FC] px-2.5 py-1 text-xs font-semibold text-[#1F3A5F]">
+                <CreditCard className="h-3.5 w-3.5 text-[#5AA9E6]" />
+                {o.paymentMethod}
+              </span>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getStatusBadgeStyle(
+                  o.paymentStatus
+                )}`}
+              >
+                {o.paymentStatus}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-[#6A789A]">
+              <span className="font-mono truncate max-w-[55%]">{o.razorpayPaymentId || 'COD'}</span>
+              <span>{formatDateTime(o.createdAt)}</span>
+            </div>
+          </div>
+        ))}
+        {orders.length === 0 && (
+          <div className="rounded-2xl border border-[#E5ECF6] bg-white py-10 text-center text-sm text-[#6A789A]">
+            No payment transactions yet.
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Payments Table (>= md) */}
+      <div className="hidden md:block rounded-2xl border border-[#E5ECF6] bg-white p-6 shadow-card overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-[#E5ECF6] text-[11px] font-bold uppercase text-[#6A789A]">

@@ -149,8 +149,8 @@ export default function AdminProductsPage() {
         </button>
       </div>
 
-      <div className="playx-card p-5">
-        <div className="relative max-w-sm">
+      <div className="playx-card p-4 sm:p-5">
+        <div className="relative w-full sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-playx-muted" />
           <input
             type="text"
@@ -161,7 +161,58 @@ export default function AdminProductsPage() {
           />
         </div>
 
-        <div className="mt-5 overflow-x-auto">
+        {/* Mobile Product Cards (< md) */}
+        <div className="mt-4 space-y-3 md:hidden">
+          {products.map((p) => (
+            <div
+              key={p.id}
+              className="rounded-2xl border border-playx-border bg-[#FAF7FF] dark:bg-[#181428] p-3.5 space-y-3"
+            >
+              <div className="flex items-start gap-3">
+                <img
+                  src={p.imageUrl}
+                  alt={p.name}
+                  className="h-14 w-14 shrink-0 rounded-xl bg-[#F4EEF6] object-contain p-1"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-sm font-bold text-playx-text line-clamp-2">
+                    {p.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-playx-muted">
+                    {p.brandName} &bull; {p.categoryName}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-playx-border/60 pt-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-display text-sm font-extrabold text-playx-text">
+                    {formatINR(p.price)}
+                  </span>
+                  <span className="rounded-full bg-[#EFE6FA] dark:bg-[#271F45] px-2.5 py-0.5 text-[11px] font-bold text-[#6D28D9] dark:text-[#C4B5FD]">
+                    Stock: {p.stockQuantity}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => openEditModal(p)}
+                    className="rounded-lg border border-playx-border bg-white px-2.5 py-1.5 text-xs font-semibold text-playx-primary"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(p.id)}
+                    className="rounded-lg border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-2.5 py-1.5 text-xs font-semibold text-rose-500"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block mt-5 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-playx-border text-xs uppercase text-playx-muted">

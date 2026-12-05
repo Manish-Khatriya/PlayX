@@ -127,48 +127,49 @@ export default function AdminDashboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <Link
               to="/admin/analytics"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
             >
-              View Analytics
-              <ArrowUpRight className="h-4 w-4" />
+              <span>Analytics</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" />
             </Link>
             <button
               onClick={() => navigate('/admin/products?add=true')}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#1F3A5F] shadow-sm transition-all hover:bg-[#EAF4F4]"
+              data-keep-light="true"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-[#1F3A5F] shadow-sm transition-all hover:bg-[#EAF4F4]"
             >
-              <Plus className="h-4 w-4" />
-              Add New Product
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>Add Product</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* 4 KPI Stat Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {/* 4 KPI Stat Cards (2-col compact on mobile, 4-col on xl desktop) */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
         {kpis.map(({ label, value, growth, sub, icon: Icon }) => (
           <div
             key={label}
-            className="group rounded-2xl border border-[#E5ECF6] bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#5AA9E6]/60 hover:shadow-card-hover"
+            className="group rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#5AA9E6]/60 hover:shadow-card-hover"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6A789A]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#6A789A] truncate">
                 {label}
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF4F4] text-[#1F3A5F] transition-colors group-hover:bg-[#1F3A5F] group-hover:text-white">
-                <Icon className="h-5 w-5" />
+              <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F4] text-[#1F3A5F] transition-colors group-hover:bg-[#1F3A5F] group-hover:text-white">
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
             </div>
-            <p className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[#222831]">
+            <p className="mt-2.5 sm:mt-3 font-display text-xl sm:text-3xl font-extrabold tracking-tight text-[#222831] truncate">
               {value}
             </p>
-            <div className="mt-2.5 flex items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 font-bold text-emerald-700 dark:text-emerald-300">
                 <TrendingUp className="h-3 w-3" /> {growth}
               </span>
-              <span className="text-[#6A789A]">{sub}</span>
+              <span className="hidden sm:inline text-[#6A789A]">{sub}</span>
             </div>
           </div>
         ))}
@@ -269,8 +270,8 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Recent Orders Table */}
-      <div className="rounded-2xl border border-[#E5ECF6] bg-white p-6 shadow-card">
+      {/* Recent Orders (Mobile Cards + Desktop Table) */}
+      <div className="rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-6 shadow-card">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-[#1F3A5F]">Recent Orders</h2>
@@ -284,7 +285,67 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards (< md) */}
+        <div className="space-y-3 md:hidden">
+          {(data?.recentOrders || []).map((ord) => {
+            const firstProduct = ord.items?.[0]?.productName || 'Gaming Accessory';
+            const extraCount = (ord.items?.length || 1) - 1;
+            return (
+              <div
+                key={ord.id}
+                className="rounded-2xl border border-[#E5ECF6] bg-[#F8FAFC] p-3.5 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[#1F3A5F]">
+                      #{ord.orderNumber || `PLX-${ord.id}`}
+                    </p>
+                    <p className="text-xs font-semibold text-[#222831] truncate">
+                      {ord.customerName}
+                    </p>
+                  </div>
+                  <span className="font-display text-sm font-extrabold text-[#1F3A5F] shrink-0">
+                    {formatINR(ord.grandTotal)}
+                  </span>
+                </div>
+                <p className="text-xs text-[#6A789A] truncate">
+                  {firstProduct}
+                  {extraCount > 0 ? ` +${extraCount} more` : ''} &bull; {formatDate(ord.createdAt)}
+                </p>
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E5ECF6]">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getStatusBadgeStyle(
+                        ord.paymentStatus
+                      )}`}
+                    >
+                      {ord.paymentStatus}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getStatusBadgeStyle(
+                        ord.orderStatus
+                      )}`}
+                    >
+                      {ord.orderStatus}
+                    </span>
+                  </div>
+                  <Link
+                    to={`/orders/${ord.id}`}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5F2] bg-white px-2.5 py-1 text-xs font-semibold text-[#1F3A5F]"
+                  >
+                    <Eye className="h-3.5 w-3.5" /> View
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+          {(!data?.recentOrders || data.recentOrders.length === 0) && (
+            <p className="py-8 text-center text-sm text-[#6A789A]">No customer orders yet.</p>
+          )}
+        </div>
+
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[#E5ECF6] text-[11px] font-bold uppercase tracking-wider text-[#6A789A]">

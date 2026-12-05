@@ -91,7 +91,125 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-6 shadow-sm overflow-x-auto">
+      {/* Mobile & Tablet Order Management Cards (< lg) */}
+      <div className="space-y-3.5 lg:hidden">
+        {orders.map((ord) => {
+          const isPaid = ord.paymentStatus === 'PAID';
+          const isReturn = (ord.orderStatus || '').startsWith('RETURN');
+          const isReplace = (ord.orderStatus || '').startsWith('REPLACE');
+          return (
+            <div
+              key={ord.id}
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <Link
+                    to={`/orders/${ord.id}`}
+                    className="font-display text-sm font-bold text-[#1F3A5F] hover:text-[#5AA9E6] hover:underline"
+                  >
+                    #{ord.orderNumber || `PLX-${ord.id}`}
+                  </Link>
+                  <p className="mt-0.5 text-xs font-semibold text-[#1F3A5F] truncate">
+                    {ord.customerName}
+                  </p>
+                  <p className="text-[11px] text-[#64748B] truncate">{ord.customerEmail}</p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="font-display text-base font-extrabold text-[#1F3A5F]">
+                    {formatINR(ord.grandTotal)}
+                  </p>
+                  <p className="text-[11px] text-[#64748B]">{formatDate(ord.createdAt)}</p>
+                </div>
+              </div>
+
+              {(isReturn || isReplace) && (
+                <div
+                  className={`rounded-xl border p-2.5 text-[11px] ${
+                    isReturn
+                      ? 'border-amber-200 bg-amber-50 text-amber-900'
+                      : 'border-purple-200 bg-purple-50 text-purple-900'
+                  }`}
+                >
+                  <div className="flex items-center gap-1 font-bold">
+                    {isReturn ? <RotateCcw className="h-3.5 w-3.5" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                    <span>{isReturn ? 'Return Request' : 'Replacement Request'}</span>
+                  </div>
+                  {ord.actionReason && <p className="mt-0.5 opacity-90">Reason: {ord.actionReason}</p>}
+                  {isReplace && ord.replacementProductName && (
+                    <p className="mt-1 font-semibold">New Item: {ord.replacementProductName}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-[#E2E8F0] pt-3">
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                    Payment ({ord.paymentMethod})
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={ord.paymentStatus}
+                      disabled={updatingId === `pay-${ord.id}`}
+                      onChange={(e) => handlePaymentStatusChange(ord.id, e.target.value)}
+                      className={`flex-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold focus:outline-none ${getStatusBadgeStyle(
+                        ord.paymentStatus
+                      )}`}
+                    >
+                      {PAYMENT_STATUSES.map((ps) => (
+                        <option key={ps} value={ps} className="bg-white text-[#1F3A5F]">
+                          {ps}
+                        </option>
+                      ))}
+                    </select>
+                    {!isPaid && ord.paymentStatus !== 'REFUNDED' && (
+                      <button
+                        type="button"
+                        disabled={updatingId === `pay-${ord.id}`}
+                        onClick={() => handlePaymentStatusChange(ord.id, 'PAID')}
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm shrink-0"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Paid
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                    Order Status
+                  </label>
+                  <select
+                    value={ord.orderStatus}
+                    disabled={updatingId === `ord-${ord.id}`}
+                    onChange={(e) => handleStatusChange(ord, e.target.value)}
+                    className="w-full rounded-lg border border-[#CBD5E1] bg-white py-1.5 px-2.5 text-xs font-semibold text-[#1F3A5F] focus:border-[#5AA9E6] focus:outline-none"
+                  >
+                    {ORDER_STATUSES.map((s) => {
+                      const locked = s === 'DELIVERED' && !isPaid;
+                      return (
+                        <option key={s} value={s} disabled={locked}>
+                          {s.replaceAll('_', ' ')}
+                          {locked ? ' (Mark Paid first)' : ''}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {orders.length === 0 && (
+          <p className="rounded-2xl border border-[#E2E8F0] bg-white py-10 text-center text-sm text-[#64748B]">
+            No orders found yet.
+          </p>
+        )}
+      </div>
+
+      {/* Desktop Orders Table (>= lg) */}
+      <div className="hidden lg:block rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-[#E2E8F0] text-xs uppercase text-[#64748B]">

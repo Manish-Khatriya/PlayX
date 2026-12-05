@@ -95,9 +95,9 @@ export default function AdminInventoryPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E5ECF6] bg-white p-6 shadow-card">
+      <div className="rounded-2xl border border-[#E5ECF6] bg-white p-4 sm:p-6 shadow-card">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {[
               { id: 'ALL', label: `All (${products.length})` },
               { id: 'LOW', label: `Low Stock (${lowStockCount})` },
@@ -106,9 +106,9 @@ export default function AdminInventoryPage() {
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id)}
-                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
+                className={`rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
                   filter === tab.id
-                    ? 'bg-[#1F3A5F] text-white'
+                    ? 'bg-[#1F3A5F] dark:bg-[#6D28D9] text-white'
                     : 'bg-[#F5F8FC] text-[#6A789A] hover:text-[#1F3A5F]'
                 }`}
               >
@@ -124,7 +124,61 @@ export default function AdminInventoryPage() {
           </button>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Inventory Cards (< md) */}
+        <div className="space-y-3 md:hidden">
+          {filtered.map((p) => (
+            <div
+              key={p.id}
+              className="rounded-2xl border border-[#E5ECF6] bg-[#F8FAFC] p-3.5 space-y-3"
+            >
+              <div className="flex items-start gap-3">
+                <img
+                  src={p.imageUrl}
+                  alt={p.name}
+                  className="h-12 w-12 shrink-0 rounded-xl bg-[#F4EEF6] object-contain p-1"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-sm text-[#222831] line-clamp-2">{p.name}</p>
+                  <p className="text-xs text-[#6A789A]">
+                    {p.brandName} &bull; {p.categoryName} &bull; {formatINR(p.price)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-[#E5ECF6] pt-2.5">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                    p.stockQuantity === 0
+                      ? 'bg-rose-50 text-rose-600'
+                      : p.stockQuantity <= 15
+                      ? 'bg-amber-50 text-amber-700'
+                      : 'bg-[#EAF4F4] text-[#1F3A5F]'
+                  }`}
+                >
+                  {p.stockQuantity} units
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={updatingId === p.id}
+                    onClick={() => handleQuickRestock(p, 10)}
+                    className="rounded-lg bg-[#EAF4F4] px-3 py-1.5 text-xs font-bold text-[#1F3A5F] hover:bg-[#5AA9E6] hover:text-white transition-colors"
+                  >
+                    +10 Units
+                  </button>
+                  <button
+                    disabled={updatingId === p.id || p.stockQuantity === 0}
+                    onClick={() => handleQuickRestock(p, -1)}
+                    className="rounded-lg border border-[#DCE5F2] px-2.5 py-1.5 text-xs font-semibold text-[#6A789A]"
+                  >
+                    -1
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[#E5ECF6] text-[11px] font-bold uppercase text-[#6A789A]">
